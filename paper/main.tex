@@ -14,7 +14,9 @@
   colorlinks=true,
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
-  urlcolor=blue!60!black
+  urlcolor=blue!60!black,
+  pdftitle={Contracted Holographic Tensor Networks, Exact Harlow Quantum Error Correction, Non-Commuting JLMS, and the Perturbed Non-Commuting JLMS Gap Theorem in Lean 4},
+  pdfauthor={Edwin Jongsma}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -29,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-We present a self-contained Lean 4 and Mathlib formalization (5 public theorems, zero custom axioms, zero sorry placeholders) unifying finite-dimensional contracted holographic tensor networks, exact Harlow quantum error correction, non-commuting Jafferis-Lewkowycz-Maldacena-Suh (JLMS) relative entropy, modular Hamiltonian splitting, and a quantitative Perturbed Non-Commuting JLMS Gap Theorem. Building verbatim on Stage I tensor-network min-cut geometry and Mathlib Hermitian matrix spectral theory, Theorems 1.1 through 1.4 formalize the finite-dimensional tensor-network min-cut entropy bound, exact Quantum Ryu-Takayanagi, subregion operator reconstruction, erasure recovery, non-commuting JLMS relative-entropy equality, modular Hamiltonian splitting with Klein rigidity, an explicit non-commuting 2x2 bulk witness, the AME(4,3) tensor network saturating log 9, and the concrete [[3,1,2]]\_3 qutrit holographic code. Theorem 2.1 introduces an explicit 4-Kraus Pauli Stinespring depolarizing isometry composed with any qubit Harlow holographic code and proves an exact closed-form decomposition of the JLMS relative-entropy defect into a modular-energy (commuting) defect and a pure non-commuting coherence gap. We prove that the modular-energy defect is completely blind to off-diagonal bulk coherence, that the non-commuting gap is strictly positive for all positive noise and coherence, and certify exact rational benchmarks showing that more than 83 percent of the JLMS defect at noise levels p = 1/4 and p = 1/2 lies purely in non-commuting coherence leakage. A clearly separated companion numerical section extends the sweep into the Willow-scale physical error regime (p from 1e-4 to 1e-1), where non-commuting coherence leakage accounts for 92.8 to 94.2 percent of total relative-entropy loss.
+We present a self-contained Lean 4 and Mathlib formalization (five public theorems, zero custom axioms, zero sorry placeholders) unifying finite-dimensional contracted holographic tensor networks, exact Harlow quantum error correction, non-commuting Jafferis-Lewkowycz-Maldacena-Suh (JLMS) relative entropy, modular Hamiltonian splitting, and a quantitative Perturbed Non-Commuting JLMS Gap Theorem. Building verbatim on Stage I tensor-network min-cut geometry and Mathlib Hermitian matrix spectral theory, the first four theorems formalize the finite-dimensional tensor-network min-cut entropy bound, exact Quantum Ryu-Takayanagi, subregion operator reconstruction, erasure recovery, non-commuting JLMS relative-entropy equality, modular Hamiltonian splitting with Klein rigidity, an explicit non-commuting 2x2 bulk witness, the AME(4,3) tensor network saturating log 9, and the concrete [[3,1,2]]\_3 qutrit holographic code. The fifth theorem introduces an explicit 4-Kraus Pauli Stinespring depolarizing isometry composed with any qubit Harlow holographic code and proves an exact closed-form decomposition of the JLMS relative-entropy defect into a modular-energy (commuting) defect and a pure non-commuting coherence gap. We prove that the modular-energy defect is completely blind to off-diagonal bulk coherence, that the non-commuting gap is strictly positive for all positive noise and coherence, and certify exact rational benchmarks showing that more than 83 percent of the JLMS defect at noise levels p = 1/4 and p = 1/2 lies purely in non-commuting coherence leakage. A clearly separated companion numerical section extends the sweep into the Willow-scale physical error regime (p from 1e-4 to 1e-1), where non-commuting coherence leakage accounts for 92.8 to 94.2 percent of total relative-entropy loss.
 \end{abstract}
 
 \section{Introduction and Scope}
@@ -319,7 +321,7 @@ Phys.\ Rev.\ X \textbf{9} (2019), 031011, \texttt{arXiv:1704.05839}.
 \bibitem{Klein1931}
 O.~Klein,
 \emph{Zur quantenmechanischen Begr\"undung des zweiten Hauptsatzes der W\"armetheorie},
-Z.\ Phys.\ \textbf{72} (1931), 767--775, \texttt{doi:10.1007/BF01341935}.
+Z.\ Phys.\ \textbf{72} (1931), 767--775, \texttt{doi:10.1007/BF01342536}.
 
 \bibitem{Jongsma2026StageI}
 E.~Jongsma,

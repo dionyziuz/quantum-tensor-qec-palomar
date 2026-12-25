@@ -12,27 +12,27 @@ project:
     Stinespring depolarizing isometry. Built directly on Mathlib's Hermitian matrix spectrum
     (Matrix.IsHermitian.eigenvalues, eigenvectorBasis) and finite-graph min-cuts with zero custom
     axioms and zero external Lean dependencies beyond Mathlib:
-    (Theorem 1.1) For any finite TensorNetwork V E d with injective bdry, tensorNormSq (tnContract N) != 0,
+    (Theorem 3.1) For any finite TensorNetwork V E d with injective bdry, tensorNormSq (tnContract N) != 0,
     and L : Finset (Fin 4): IsDensityMatrix (reducedDensityMatrix (tnContract N) L),
     vnEntropy = cutEntropy * Real.log 2, and vnEntropy <= rtMinCutArea N L * Real.log 2; plus for
     any finite-dimensional HarlowHolographicCode H_bulk H_A H_Ac H_chi ([Nonempty H_chi]) and bulk
     density matrix rho: IsIsometry (harlowIsometry code), IsDensityMatrix (harlowEncode code rho),
     exact boundary reduction rho_A = U_A * kronMat rho (maxMixed H_chi) * U_A^H, and exact Quantum
     Ryu-Takayanagi vnEntropy rho_A = vnEntropy rho + Real.log |H_chi|.
-    (Theorem 1.2) For any HarlowHolographicCode ([Nonempty H_chi]): exact subregion operator
+    (Theorem 3.2) For any HarlowHolographicCode ([Nonempty H_chi]): exact subregion operator
     reconstruction, exact erasure recovery, and exact non-commuting JLMS qRelEntropy rho_A sigma_A
     = qRelEntropy rho sigma for all bulk density matrices rho, sigma with forall j, 0 < hsigma.1.eigenvalues j.
-    (Theorem 1.3) For any HarlowHolographicCode ([Nonempty H_chi]) and bulk density matrices rho, sigma
+    (Theorem 3.3) For any HarlowHolographicCode ([Nonempty H_chi]) and bulk density matrices rho, sigma
     with forall j, 0 < hsigma.1.eigenvalues j: non-commuting modular Hamiltonian splitting
     modEnergy rho_A sigma_A = Real.log |H_chi| + modEnergy rho sigma, exact modular-entropy
     decomposition, Klein nonnegativity, and Klein rigidity (qRelEntropy = 0 <-> rho = sigma); plus
     an explicit non-commuting 2x2 bulk witness rho * sigma != sigma * rho with 0 < qRelEntropy rho sigma
     preserved identically by every HarlowHolographicCode (Fin 2) H_A H_Ac H_chi ([Nonempty H_chi]).
-    (Theorem 1.4) Concrete non-zero-tensor AME(4,3) TensorNetwork (Fin 4) (Fin 3) (fun _ => 3)
+    (Theorem 3.4) Concrete non-zero-tensor AME(4,3) TensorNetwork (Fin 4) (Fin 3) (fun _ => 3)
     saturating vnEntropy = rtMinCutArea N {1, 2} * Real.log 2 = Real.log 9, paired with the concrete
     [[3,1,2]]_3 qutrit HarlowHolographicCode realizing exact Quantum RT (+ Real.log 3) and exact
     single-qutrit erasure recovery.
-    (Theorem 2.1) For all p in [0, 1], pauliStinespring p is an IsIsometry realizing depolChannel p
+    (Theorem 4.1) For all p in [0, 1], pauliStinespring p is an IsIsometry realizing depolChannel p
     via partialTraceB on every 2x2 density matrix and preserving IsDensityMatrix; for all
     HarlowHolographicCode (Fin 2) ([Nonempty H_chi]), r in (0, 1], q in (0, 1), and p in [0, 1],
     exact closed-form non-commuting JLMS defect decomposition Delta_JLMS(p) = Delta_mod(p) + Delta_nc(p)
@@ -63,13 +63,13 @@ sources:
       Standalone Lean 4 + Mathlib formalization and companion manuscript (paper/main.tex) proving
       5 headline theorems under namespace QTEQEC.
       Formalized foundational baselines from prior theoretical physics and quantum information
-      literature: Theorems 1.1-1.4 formalize finite-dimensional contracted tensor-network min-cut
+      literature: Theorems 3.1-3.4 formalize finite-dimensional contracted tensor-network min-cut
       bounds, exact Harlow holographic QEC, Quantum Ryu-Takayanagi, subregion operator reconstruction,
       erasure recovery, non-commuting JLMS relative-entropy equality, modular Hamiltonian splitting,
       Klein nonnegativity and rigidity, AME(4,3) saturation, and the [[3,1,2]]_3 qutrit code
       (Almheiri-Dong-Harlow 2015, Pastawski-Yoshida-Harlow-Preskill 2015, Jafferis-Lewkowycz-Maldacena-Suh
       2016, Harlow 2017, Klein 1931).
-      Program-specific quantitative synthesis and certified benchmarks: Theorem 2.1 (explicit 4-Kraus
+      Program-specific quantitative synthesis and certified benchmarks: Theorem 4.1 (explicit 4-Kraus
       Pauli Stinespring depolarizing isometry composed with arbitrary HarlowHolographicCode (Fin 2),
       exact modular-vs-coherence JLMS defect decomposition Delta_JLMS = Delta_mod + Delta_nc, strict
       non-commuting separation Delta_nc > 0, and certified rational benchmarks 5 * Delta_mod < Delta_nc
@@ -143,17 +143,17 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Establishes universal approximate-JLMS / Petz recovery bounds motivating Theorem 2.1's exact
+      Establishes universal approximate-JLMS / Petz recovery bounds motivating Theorem 4.1's exact
       closed-form non-commuting vs. modular-energy JLMS defect analysis under depolarizing leakage.
   - title: "Zur quantenmechanischen Begrundung des zweiten Hauptsatzes der Warmetheorie"
     authors:
       - "Oskar Klein"
-    id: "https://doi.org/10.1007/BF01341935"
+    id: "https://doi.org/10.1007/BF01342536"
     type: "paper"
     relationship: "independently-proves"
     note: >-
       Classical finite-dimensional quantum relative-entropy nonnegativity and rigidity formalized
-      within Theorem 1.3(1).
+      within Theorem 3.3(1).
 
 artifacts:
   - type: "git"
@@ -172,21 +172,72 @@ toolchain:
 status:
   completion: "complete"
   sorry_count: 0
+  sorry_in_definitions: 0
   axioms:
     - "propext"
     - "Quot.sound"
     - "Classical.choice"
   scope: >-
-    All 5 public theorems in comparator.json (Theorems 1.1-1.4 and Theorem 2.1) are completely
-    proved in Solution.lean with 0 sorry, 0 warnings under -DwarningAsError=true, and only Lean's
-    three standard core axioms [propext, Quot.sound, Classical.choice]. Companion Section 5
+    All 5 public theorems in comparator.json (Theorems 3.1-3.4 and Theorem 4.1) are completely
+    proved in Solution.lean with 0 sorry (5 deliberate theorem-body sorry placeholders in
+    Challenge.lean, 0 sorry in definitions), 0 warnings under -DwarningAsError=true, and only
+    Lean's three standard core axioms [propext, Quot.sound, Classical.choice]. Companion Section 5
     numerical sweeps (Willow-regime physical error rates) are clearly separated from the Lean-checked
     theorems.
 
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "large language models via human-in-the-loop Lean 4 proving harness"
+      framework: "proof_harness (https://github.com/dionyziuz/proof_harness)"
+      tool_setup: >-
+        Exploratory proof synthesis carried out with the author's human-in-the-loop Lean 4
+        proving harness against leanprover/lean4:v4.35.0-rc2 and Mathlib.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local workstation and API inference"
+      prompting_notes: >-
+        Multi-stage human-guided theorem-proving loop with Python numerical cross-checks,
+        BFS dependency pruning, and zero-warning compilation under -DwarningAsError=true.
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: >-
+        Human problem formulation, mathematical audit of all 5 statements and 29 definitions,
+        scope boundary specification, literature attribution, and standalone Challenge/Solution
+        packaging.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "0"
+        hardware: "local workstation"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    All 5 public theorems in Solution.lean were machine-checked by the Lean 4 kernel
+    (v4.35.0-rc2 / Mathlib, zero errors and zero warnings under -DwarningAsError=true with
+    6 stylistic warning linters disabled in Solution/Part1.lean and Solution/Part2.lean,
+    standard axioms only).
+
+fidelity:
+  divergences: >-
+    All 5 theorems are formulated directly in Mathlib using finite-dimensional complex Hermitian
+    matrices (Matrix n n Complex), spectral eigenvalues (Matrix.IsHermitian.eigenvalues),
+    finite-graph tensor-network contractions (TensorNetwork, tnContract, rtMinCutArea), and
+    exact Pauli Stinespring isometries (pauliStinespring). Theorems 3.2(3) and 3.3(1) assume
+    strictly positive reference eigenvalues (forall j, 0 < hsigma.1.eigenvalues j); Theorem 4.1
+    evaluates exact non-commuting depolarizing JLMS defects on cohState r and diagRefState q
+    for all r in (0, 1], q in (0, 1), p in [0, 1] and all HarlowHolographicCode (Fin 2).
+    Infinite-dimensional Type II_1 / Type III_1 von Neumann algebras, Tomita-Takesaki modular
+    theory, and continuum spacetime metrics remain outside the scope of this work.
+
 alignment:
+  namespace: "QTEQEC"
   statements:
-    - source: "Theorem 1.1"
-      target: "QTEQEC.tn_mincut_and_harlow_qrt"
+    - source: "Theorem 3.1"
+      lean: "QTEQEC.tn_mincut_and_harlow_qrt"
+      module: "Challenge"
       status: "proved"
       note: >-
         (1) For any finite TensorNetwork V E d with Function.Injective N.bdry, tensorNormSq (tnContract N) != 0,
@@ -197,8 +248,9 @@ alignment:
         IsDensityMatrix (partialTraceB (harlowEncode code rho)), exact boundary reduction
         rho_A = U_A * kronMat rho (maxMixed H_chi) * U_A^H, and exact Quantum Ryu-Takayanagi
         vnEntropy rho_A = vnEntropy rho + Real.log (Fintype.card H_chi : Real).
-    - source: "Theorem 1.2"
-      target: "QTEQEC.harlow_recon_recovery_and_noncomm_jlms"
+    - source: "Theorem 3.2"
+      lean: "QTEQEC.harlow_recon_recovery_and_noncomm_jlms"
+      module: "Challenge"
       status: "proved"
       note: >-
         For any HarlowHolographicCode H_bulk H_A H_Ac H_chi ([Nonempty H_chi]): (1) exact subregion
@@ -206,8 +258,9 @@ alignment:
         partialTraceB (U_A^H * partialTraceB (harlowEncode code rho) * U_A) = rho; and (3) exact
         non-commuting JLMS qRelEntropy rho_A sigma_A = qRelEntropy rho sigma for all bulk density
         matrices rho, sigma with forall j, 0 < hsigma.1.eigenvalues j.
-    - source: "Theorem 1.3"
-      target: "QTEQEC.noncomm_mod_splitting_klein_and_witness"
+    - source: "Theorem 3.3"
+      lean: "QTEQEC.noncomm_mod_splitting_klein_and_witness"
+      module: "Challenge"
       status: "proved"
       note: >-
         (1) For any HarlowHolographicCode ([Nonempty H_chi]) and bulk density matrices rho, sigma with
@@ -216,8 +269,9 @@ alignment:
         Klein rigidity qRelEntropy rho_A sigma_A = 0 <-> rho = sigma. (2) Explicit non-commuting 2x2
         bulk witness rho * sigma != sigma * rho with forall j, 0 < hsigma.1.eigenvalues j and
         0 < qRelEntropy rho sigma preserved identically by every HarlowHolographicCode (Fin 2) ([Nonempty H_chi]).
-    - source: "Theorem 1.4"
-      target: "QTEQEC.ame43_and_qutrit_harlow_code"
+    - source: "Theorem 3.4"
+      lean: "QTEQEC.ame43_and_qutrit_harlow_code"
+      module: "Challenge"
       status: "proved"
       note: >-
         (1) Concrete non-zero-tensor AME(4,3) TensorNetwork (Fin 4) (Fin 3) (fun _ => 3) with
@@ -226,8 +280,9 @@ alignment:
         (2) Concrete [[3,1,2]]_3 qutrit HarlowHolographicCode (Fin 3) (Fin 3 x Fin 3) (Fin 3) (Fin 3)
         with explicit ternary isometry entries realizing exact Quantum RT (+ Real.log 3) and exact
         single-qutrit erasure recovery for every bulk qutrit density matrix rho.
-    - source: "Theorem 2.1"
-      target: "QTEQEC.perturbed_noncomm_jlms_gap_and_benchmarks"
+    - source: "Theorem 4.1"
+      lean: "QTEQEC.perturbed_noncomm_jlms_gap_and_benchmarks"
+      module: "Challenge"
       status: "proved"
       note: >-
         (1) For all p in [0, 1], IsIsometry (pauliStinespring p), and for every 2x2 density matrix rho,

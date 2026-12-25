@@ -10,7 +10,7 @@ namespace QTEQEC
 
 open scoped BigOperators ComplexOrder Matrix
 
-/-- **Theorem 1.1 (Contracted Tensor-Network Min-Cut Bound & Exact Harlow Quantum Ryu-Takayanagi)** -/
+/-- **Theorem 3.1 (Contracted Tensor-Network Min-Cut Bound & Exact Harlow Quantum Ryu-Takayanagi)** -/
 theorem tn_mincut_and_harlow_qrt :
     (∀ {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
         {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)),
@@ -39,7 +39,7 @@ theorem tn_mincut_and_harlow_qrt :
             vnEntropy ρ hρ.1 + Real.log (Fintype.card H_χ : ℝ)) :=
   qteqec_thm_1_1
 
-/-- **Theorem 1.2 (Harlow Exact Subregion Reconstruction, Erasure Recovery & Non-Commuting JLMS)** -/
+/-- **Theorem 3.2 (Harlow Exact Subregion Reconstruction, Erasure Recovery & Non-Commuting JLMS)** -/
 theorem harlow_recon_recovery_and_noncomm_jlms :
     ∀ {H_bulk H_A H_Ac H_χ : Type}
       [Fintype H_bulk] [DecidableEq H_bulk]
@@ -64,7 +64,7 @@ theorem harlow_recon_recovery_and_noncomm_jlms :
             qRelEntropy ρ σ hρ.1 hσ.1) :=
   qteqec_thm_1_2
 
-/-- **Theorem 1.3 (Non-Commuting Modular Hamiltonian Splitting, Klein Rigidity & Explicit Witness)** -/
+/-- **Theorem 3.3 (Non-Commuting Modular Hamiltonian Splitting, Klein Rigidity & Explicit Witness)** -/
 theorem noncomm_mod_splitting_klein_and_witness :
     (∀ {H_bulk H_A H_Ac H_χ : Type}
         [Fintype H_bulk] [DecidableEq H_bulk]
@@ -108,7 +108,7 @@ theorem noncomm_mod_splitting_klein_and_witness :
               (partialTraceB (harlowEncode code σ)) hρA.1 hσA.1) :=
   qteqec_thm_1_3
 
-/-- **Theorem 1.4 (Concrete `AME(4,3)` Tensor Network & `[[3,1,2]]_3` Qutrit Holographic Code)** -/
+/-- **Theorem 3.4 (Concrete `AME(4,3)` Tensor Network & `[[3,1,2]]_3` Qutrit Holographic Code)** -/
 theorem ame43_and_qutrit_harlow_code :
     (∃ N : TensorNetwork (Fin 4) (Fin 3) (fun _ => 3),
       Function.Injective N.bdry ∧
@@ -129,7 +129,7 @@ theorem ame43_and_qutrit_harlow_code :
             partialTraceB (harlowEncode code ρ) * code.U_A) = ρ)) :=
   qteqec_thm_1_4
 
-/-- **Theorem 2.1 (Perturbed Non-Commuting JLMS Gap Theorem & Certified Quantitative Benchmarks)** -/
+/-- **Theorem 4.1 (Perturbed Non-Commuting JLMS Gap Theorem & Certified Quantitative Benchmarks)** -/
 theorem perturbed_noncomm_jlms_gap_and_benchmarks :
     (∀ (p : ℝ), 0 ≤ p → p ≤ 1 →
         IsIsometry (pauliStinespring p) ∧

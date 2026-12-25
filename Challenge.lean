@@ -8,7 +8,7 @@ public import Mathlib
 
 Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`:
 
-- **Theorem 1.1 (`QTEQEC.tn_mincut_and_harlow_qrt`):**
+- **Theorem 3.1 (`QTEQEC.tn_mincut_and_harlow_qrt`):**
   (1) For any finite `TensorNetwork V E d` with injective `bdry`, nonzero contraction `tnContract N`
       (`tensorNormSq (tnContract N) ≠ 0`), and any boundary subset `L : Finset (Fin 4)`:
       `IsDensityMatrix (reducedDensityMatrix (tnContract N) L)`,
@@ -17,23 +17,23 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`
       bulk density matrix `ρ`: `IsIsometry (harlowIsometry code)`, `IsDensityMatrix (harlowEncode code ρ)`,
       exact boundary reduction `ρ_A = code.U_A * kronMat ρ (maxMixed H_χ) * code.U_A.conjTranspose`,
       and exact Quantum Ryu-Takayanagi `vnEntropy ρ_A _ = vnEntropy ρ _ + Real.log (Fintype.card H_χ : ℝ)`.
-- **Theorem 1.2 (`QTEQEC.harlow_recon_recovery_and_noncomm_jlms`):**
+- **Theorem 3.2 (`QTEQEC.harlow_recon_recovery_and_noncomm_jlms`):**
   For any `HarlowHolographicCode H_bulk H_A H_Ac H_χ` (`[Nonempty H_χ]`): exact subregion operator
   reconstruction, exact erasure recovery, and exact non-commuting JLMS relative-entropy equality
   `qRelEntropy ρ_A σ_A _ _ = qRelEntropy ρ σ _ _` for all bulk density matrices `ρ, σ` with
   `∀ j, 0 < hσ.1.eigenvalues j`.
-- **Theorem 1.3 (`QTEQEC.noncomm_mod_splitting_klein_and_witness`):**
+- **Theorem 3.3 (`QTEQEC.noncomm_mod_splitting_klein_and_witness`):**
   (1) Non-commuting modular Hamiltonian splitting `modEnergy ρ_A σ_A _ _ = Real.log |H_χ| + modEnergy ρ σ _ _`,
       exact modular-entropy decomposition, Klein nonnegativity, and Klein rigidity (`qRelEntropy = 0 ↔ ρ = σ`)
       for all bulk density matrices `ρ, σ` with `∀ j, 0 < hσ.1.eigenvalues j`.
   (2) Explicit non-commuting 2x2 bulk witness `ρ * σ ≠ σ * ρ` with `0 < qRelEntropy ρ σ _ _` preserved
       identically by every `HarlowHolographicCode (Fin 2) H_A H_Ac H_χ` (`[Nonempty H_χ]`).
-- **Theorem 1.4 (`QTEQEC.ame43_and_qutrit_harlow_code`):**
+- **Theorem 3.4 (`QTEQEC.ame43_and_qutrit_harlow_code`):**
   Concrete non-zero-tensor Stage I `AME(4,3)` `TensorNetwork (Fin 4) (Fin 3) (fun _ => 3)` saturating
   `vnEntropy = rtMinCutArea N {1, 2} * Real.log 2 = Real.log 9`, paired with the concrete
   `[[3,1,2]]_3` qutrit `HarlowHolographicCode (Fin 3) (Fin 3 × Fin 3) (Fin 3) (Fin 3)` realizing
   exact Quantum RT (`+ Real.log 3`) and exact single-qutrit erasure recovery.
-- **Theorem 2.1 (`QTEQEC.perturbed_noncomm_jlms_gap_and_benchmarks`):**
+- **Theorem 4.1 (`QTEQEC.perturbed_noncomm_jlms_gap_and_benchmarks`):**
   (1) Exact 4-Kraus Pauli Stinespring isometry `pauliStinespring p` (`0 ≤ p ≤ 1`) realizing
       `depolChannel p` on every 2x2 density matrix via `partialTraceB` and preserving `IsDensityMatrix`.
   (2) Exact universal non-commuting JLMS defect decomposition across every `HarlowHolographicCode (Fin 2)`
@@ -255,7 +255,7 @@ noncomputable def diagRefState (q : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 -- =============================================================================
 -- Target 17: Perturbed Non-Commuting JLMS Gap Theorem & Certified Table
 
-/-- **Theorem 1.1 (Contracted Tensor-Network Min-Cut Bound & Exact Harlow Quantum Ryu-Takayanagi)** -/
+/-- **Theorem 3.1 (Contracted Tensor-Network Min-Cut Bound & Exact Harlow Quantum Ryu-Takayanagi)** -/
 theorem tn_mincut_and_harlow_qrt :
     (∀ {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
         {d : Fin 4 → ℕ} (N : TensorNetwork V E d) (L : Finset (Fin 4)),
@@ -284,7 +284,7 @@ theorem tn_mincut_and_harlow_qrt :
             vnEntropy ρ hρ.1 + Real.log (Fintype.card H_χ : ℝ)) := by
   sorry
 
-/-- **Theorem 1.2 (Harlow Exact Subregion Reconstruction, Erasure Recovery & Non-Commuting JLMS)** -/
+/-- **Theorem 3.2 (Harlow Exact Subregion Reconstruction, Erasure Recovery & Non-Commuting JLMS)** -/
 theorem harlow_recon_recovery_and_noncomm_jlms :
     ∀ {H_bulk H_A H_Ac H_χ : Type}
       [Fintype H_bulk] [DecidableEq H_bulk]
@@ -309,7 +309,7 @@ theorem harlow_recon_recovery_and_noncomm_jlms :
             qRelEntropy ρ σ hρ.1 hσ.1) := by
   sorry
 
-/-- **Theorem 1.3 (Non-Commuting Modular Hamiltonian Splitting, Klein Rigidity & Explicit Witness)** -/
+/-- **Theorem 3.3 (Non-Commuting Modular Hamiltonian Splitting, Klein Rigidity & Explicit Witness)** -/
 theorem noncomm_mod_splitting_klein_and_witness :
     (∀ {H_bulk H_A H_Ac H_χ : Type}
         [Fintype H_bulk] [DecidableEq H_bulk]
@@ -353,7 +353,7 @@ theorem noncomm_mod_splitting_klein_and_witness :
               (partialTraceB (harlowEncode code σ)) hρA.1 hσA.1) := by
   sorry
 
-/-- **Theorem 1.4 (Concrete `AME(4,3)` Tensor Network & `[[3,1,2]]_3` Qutrit Holographic Code)** -/
+/-- **Theorem 3.4 (Concrete `AME(4,3)` Tensor Network & `[[3,1,2]]_3` Qutrit Holographic Code)** -/
 theorem ame43_and_qutrit_harlow_code :
     (∃ N : TensorNetwork (Fin 4) (Fin 3) (fun _ => 3),
       Function.Injective N.bdry ∧
@@ -374,7 +374,7 @@ theorem ame43_and_qutrit_harlow_code :
             partialTraceB (harlowEncode code ρ) * code.U_A) = ρ)) := by
   sorry
 
-/-- **Theorem 2.1 (Perturbed Non-Commuting JLMS Gap Theorem & Certified Quantitative Benchmarks)** -/
+/-- **Theorem 4.1 (Perturbed Non-Commuting JLMS Gap Theorem & Certified Quantitative Benchmarks)** -/
 theorem perturbed_noncomm_jlms_gap_and_benchmarks :
     (∀ (p : ℝ), 0 ≤ p → p ≤ 1 →
         IsIsometry (pauliStinespring p) ∧
