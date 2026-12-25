@@ -1,0 +1,250 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Quantum Tensor Error Correction: Contracted Holographic Tensor Networks, Exact Harlow QEC, Non-Commuting JLMS, and the Perturbed Non-Commuting JLMS Gap Theorem"
+  description: >-
+    A self-contained Lean 4 and Mathlib formalization of 5 theorems under namespace QTEQEC
+    unifying finite-dimensional contracted tensor-network min-cut bounds, exact Harlow holographic
+    quantum error correction (QEC), non-commuting Jafferis-Lewkowycz-Maldacena-Suh (JLMS) relative
+    entropy, modular Hamiltonian splitting, concrete AME(4,3) and [[3,1,2]]_3 qutrit witnesses,
+    and a quantitative Perturbed Non-Commuting JLMS Gap Theorem under an explicit 4-Kraus Pauli
+    Stinespring depolarizing isometry. Built directly on Mathlib's Hermitian matrix spectrum
+    (Matrix.IsHermitian.eigenvalues, eigenvectorBasis) and finite-graph min-cuts with zero custom
+    axioms and zero external Lean dependencies beyond Mathlib:
+    (Theorem 1.1) For any finite TensorNetwork V E d with injective bdry, tensorNormSq (tnContract N) != 0,
+    and L : Finset (Fin 4): IsDensityMatrix (reducedDensityMatrix (tnContract N) L),
+    vnEntropy = cutEntropy * Real.log 2, and vnEntropy <= rtMinCutArea N L * Real.log 2; plus for
+    any finite-dimensional HarlowHolographicCode H_bulk H_A H_Ac H_chi ([Nonempty H_chi]) and bulk
+    density matrix rho: IsIsometry (harlowIsometry code), IsDensityMatrix (harlowEncode code rho),
+    exact boundary reduction rho_A = U_A * kronMat rho (maxMixed H_chi) * U_A^H, and exact Quantum
+    Ryu-Takayanagi vnEntropy rho_A = vnEntropy rho + Real.log |H_chi|.
+    (Theorem 1.2) For any HarlowHolographicCode ([Nonempty H_chi]): exact subregion operator
+    reconstruction, exact erasure recovery, and exact non-commuting JLMS qRelEntropy rho_A sigma_A
+    = qRelEntropy rho sigma for all bulk density matrices rho, sigma with forall j, 0 < hsigma.1.eigenvalues j.
+    (Theorem 1.3) For any HarlowHolographicCode ([Nonempty H_chi]) and bulk density matrices rho, sigma
+    with forall j, 0 < hsigma.1.eigenvalues j: non-commuting modular Hamiltonian splitting
+    modEnergy rho_A sigma_A = Real.log |H_chi| + modEnergy rho sigma, exact modular-entropy
+    decomposition, Klein nonnegativity, and Klein rigidity (qRelEntropy = 0 <-> rho = sigma); plus
+    an explicit non-commuting 2x2 bulk witness rho * sigma != sigma * rho with 0 < qRelEntropy rho sigma
+    preserved identically by every HarlowHolographicCode (Fin 2) H_A H_Ac H_chi ([Nonempty H_chi]).
+    (Theorem 1.4) Concrete non-zero-tensor AME(4,3) TensorNetwork (Fin 4) (Fin 3) (fun _ => 3)
+    saturating vnEntropy = rtMinCutArea N {1, 2} * Real.log 2 = Real.log 9, paired with the concrete
+    [[3,1,2]]_3 qutrit HarlowHolographicCode realizing exact Quantum RT (+ Real.log 3) and exact
+    single-qutrit erasure recovery.
+    (Theorem 2.1) For all p in [0, 1], pauliStinespring p is an IsIsometry realizing depolChannel p
+    via partialTraceB on every 2x2 density matrix and preserving IsDensityMatrix; for all
+    HarlowHolographicCode (Fin 2) ([Nonempty H_chi]), r in (0, 1], q in (0, 1), and p in [0, 1],
+    exact closed-form non-commuting JLMS defect decomposition Delta_JLMS(p) = Delta_mod(p) + Delta_nc(p)
+    where Delta_mod(p) = (1/2) log((q_p(1-q_p))/(q(1-q))) is independent of coherence r and
+    Delta_nc(p) = h_2((1+(1-p)r)/2) - h_2((1+r)/2) > 0 for r, p in (0, 1]; plus certified rational
+    benchmarks at r = 1, q = 3/4 proving 5 * Delta_mod < Delta_nc at p = 1/4, 1/2 and
+    4 * Delta_mod < Delta_nc at p = 3/4, 1 (Delta_nc(1) = log 2).
+    Infinite-dimensional von Neumann algebras (Type II_1 / III_1), Tomita-Takesaki modular theory,
+    and continuum spacetime metrics remain outside the scope of this work.
+  authors:
+    - "Edwin Jongsma"
+  license: "MIT"
+  responsible_maintainers:
+    - "Edwin Jongsma"
+
+classification:
+  arxiv: ["quant-ph", "hep-th", "math-ph", "cs.LO"]
+  msc2020: ["81P45", "81P70", "81P42", "68V20"]
+
+sources:
+  - title: "Quantum Tensor Error Correction: Contracted Holographic Tensor Networks, Exact Harlow QEC, Non-Commuting JLMS, and the Perturbed Non-Commuting JLMS Gap Theorem"
+    authors:
+      - "Edwin Jongsma"
+    id: "https://github.com/dionyziuz/quantum-tensor-qec-palomar"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      Standalone Lean 4 + Mathlib formalization and companion manuscript (paper/main.tex) proving
+      5 headline theorems under namespace QTEQEC.
+      Formalized foundational baselines from prior theoretical physics and quantum information
+      literature: Theorems 1.1-1.4 formalize finite-dimensional contracted tensor-network min-cut
+      bounds, exact Harlow holographic QEC, Quantum Ryu-Takayanagi, subregion operator reconstruction,
+      erasure recovery, non-commuting JLMS relative-entropy equality, modular Hamiltonian splitting,
+      Klein nonnegativity and rigidity, AME(4,3) saturation, and the [[3,1,2]]_3 qutrit code
+      (Almheiri-Dong-Harlow 2015, Pastawski-Yoshida-Harlow-Preskill 2015, Jafferis-Lewkowycz-Maldacena-Suh
+      2016, Harlow 2017, Klein 1931).
+      Program-specific quantitative synthesis and certified benchmarks: Theorem 2.1 (explicit 4-Kraus
+      Pauli Stinespring depolarizing isometry composed with arbitrary HarlowHolographicCode (Fin 2),
+      exact modular-vs-coherence JLMS defect decomposition Delta_JLMS = Delta_mod + Delta_nc, strict
+      non-commuting separation Delta_nc > 0, and certified rational benchmarks 5 * Delta_mod < Delta_nc
+      at p = 1/4, 1/2 and 4 * Delta_mod < Delta_nc at p = 3/4, 1).
+      Wider literature priority beyond the cited references is unknown and not claimed.
+  - title: "Quantum Tensor Entropy: Regularized Crofton Entanglement, Geometric Superadditivity, and Finite Holographic Bounds"
+    authors:
+      - "Edwin Jongsma"
+    id: "https://github.com/dionyziuz/quantum-tensor-entropy-palomar"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Stage I companion formalization (PALOMAR-2026-12-22-000047, commit
+      de163f2593325ae6d62fc316086f943b9d69679f) introducing the Stage I tensor-network definitions
+      (Tensor, tensorNormSq, combineIdx, reducedDensityMatrix, cutEntropy, TensorNetwork, tnContract,
+      tnCutEdges, rtCutBond, homologousCuts, rtMinCutArea) carried forward verbatim in Theorems 1.1 and 1.4.
+  - title: "The Ryu-Takayanagi Formula from Quantum Error Correction"
+    authors:
+      - "Daniel Harlow"
+    id: "https://arxiv.org/abs/1607.03901"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Establishes the finite-dimensional holographic QEC framework, exact Quantum Ryu-Takayanagi,
+      subregion operator reconstruction, and erasure recovery formalized in Theorems 1.1(2), 1.2(1)-(2),
+      and 1.3(1).
+  - title: "Relative entropy equals bulk relative entropy"
+    authors:
+      - "Daniel L. Jafferis"
+      - "Aitor Lewkowycz"
+      - "Juan Maldacena"
+      - "S. Josephine Suh"
+    id: "https://arxiv.org/abs/1512.06431"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Establishes bulk-boundary relative-entropy equality (JLMS) and modular Hamiltonian splitting
+      formalized in the finite-dimensional Harlow QEC setting in Theorems 1.2(3) and 1.3(1).
+  - title: "Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence"
+    authors:
+      - "Fernando Pastawski"
+      - "Beni Yoshida"
+      - "Daniel Harlow"
+      - "John Preskill"
+    id: "https://arxiv.org/abs/1503.06237"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Introduces holographic tensor-network QEC codes, tensor-network min-cut entropy bounds, and the
+      [[3,1,2]]_3 qutrit / AME(4,3) building blocks formalized in Theorems 1.1(1) and 1.4.
+  - title: "Bulk Locality and Quantum Error Correction in AdS/CFT"
+    authors:
+      - "Ahmed Almheiri"
+      - "Xi Dong"
+      - "Daniel Harlow"
+    id: "https://arxiv.org/abs/1411.7041"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Introduces the [[3,1,2]]_3 qutrit holographic erasure code and subregion duality formalized in
+      Theorems 1.2 and 1.4(2).
+  - title: "Entanglement Wedge Reconstruction via Universal Recovery Channels"
+    authors:
+      - "Jordan Cotler"
+      - "Patrick Hayden"
+      - "Geoffrey Penington"
+      - "Grant Salton"
+      - "Brian Swingle"
+      - "Michael Walter"
+    id: "https://arxiv.org/abs/1704.05839"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Establishes universal approximate-JLMS / Petz recovery bounds motivating Theorem 2.1's exact
+      closed-form non-commuting vs. modular-energy JLMS defect analysis under depolarizing leakage.
+  - title: "Zur quantenmechanischen Begrundung des zweiten Hauptsatzes der Warmetheorie"
+    authors:
+      - "Oskar Klein"
+    id: "https://doi.org/10.1007/BF01341935"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      Classical finite-dimensional quantum relative-entropy nonnegativity and rigidity formalized
+      within Theorem 1.3(1).
+
+artifacts:
+  - type: "git"
+    url: "https://github.com/dionyziuz/quantum-tensor-qec-palomar"
+    branch: "main"
+    commit: "0000000000000000000000000000000000000000"
+
+toolchain:
+  prover: "lean4"
+  version: "v4.35.0-rc2"
+  dependencies:
+    - name: "mathlib"
+      version: "v4.35.0-rc2"
+      rev: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+
+status:
+  completion: "complete"
+  sorry_count: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  scope: >-
+    All 5 public theorems in comparator.json (Theorems 1.1-1.4 and Theorem 2.1) are completely
+    proved in Solution.lean with 0 sorry, 0 warnings under -DwarningAsError=true, and only Lean's
+    three standard core axioms [propext, Quot.sound, Classical.choice]. Companion Section 5
+    numerical sweeps (Willow-regime physical error rates) are clearly separated from the Lean-checked
+    theorems.
+
+alignment:
+  statements:
+    - source: "Theorem 1.1"
+      target: "QTEQEC.tn_mincut_and_harlow_qrt"
+      status: "proved"
+      note: >-
+        (1) For any finite TensorNetwork V E d with Function.Injective N.bdry, tensorNormSq (tnContract N) != 0,
+        and L : Finset (Fin 4): IsDensityMatrix (reducedDensityMatrix (tnContract N) L),
+        vnEntropy = cutEntropy * Real.log 2, and vnEntropy <= rtMinCutArea N L * Real.log 2.
+        (2) For any HarlowHolographicCode H_bulk H_A H_Ac H_chi ([Nonempty H_chi]) and bulk density
+        matrix rho: IsIsometry (harlowIsometry code), IsDensityMatrix (harlowEncode code rho),
+        IsDensityMatrix (partialTraceB (harlowEncode code rho)), exact boundary reduction
+        rho_A = U_A * kronMat rho (maxMixed H_chi) * U_A^H, and exact Quantum Ryu-Takayanagi
+        vnEntropy rho_A = vnEntropy rho + Real.log (Fintype.card H_chi : Real).
+    - source: "Theorem 1.2"
+      target: "QTEQEC.harlow_recon_recovery_and_noncomm_jlms"
+      status: "proved"
+      note: >-
+        For any HarlowHolographicCode H_bulk H_A H_Ac H_chi ([Nonempty H_chi]): (1) exact subregion
+        operator reconstruction for every bulk operator O; (2) exact erasure recovery
+        partialTraceB (U_A^H * partialTraceB (harlowEncode code rho) * U_A) = rho; and (3) exact
+        non-commuting JLMS qRelEntropy rho_A sigma_A = qRelEntropy rho sigma for all bulk density
+        matrices rho, sigma with forall j, 0 < hsigma.1.eigenvalues j.
+    - source: "Theorem 1.3"
+      target: "QTEQEC.noncomm_mod_splitting_klein_and_witness"
+      status: "proved"
+      note: >-
+        (1) For any HarlowHolographicCode ([Nonempty H_chi]) and bulk density matrices rho, sigma with
+        forall j, 0 < hsigma.1.eigenvalues j: modEnergy rho_A sigma_A = Real.log |H_chi| + modEnergy rho sigma,
+        exact modular-entropy decomposition, Klein nonnegativity 0 <= qRelEntropy rho_A sigma_A, and
+        Klein rigidity qRelEntropy rho_A sigma_A = 0 <-> rho = sigma. (2) Explicit non-commuting 2x2
+        bulk witness rho * sigma != sigma * rho with forall j, 0 < hsigma.1.eigenvalues j and
+        0 < qRelEntropy rho sigma preserved identically by every HarlowHolographicCode (Fin 2) ([Nonempty H_chi]).
+    - source: "Theorem 1.4"
+      target: "QTEQEC.ame43_and_qutrit_harlow_code"
+      status: "proved"
+      note: >-
+        (1) Concrete non-zero-tensor AME(4,3) TensorNetwork (Fin 4) (Fin 3) (fun _ => 3) with
+        Function.Injective N.bdry, tensorNormSq (tnContract N) != 0, rtMinCutArea N {1, 2} = Real.log 9 / Real.log 2,
+        and exact saturation vnEntropy = rtMinCutArea N {1, 2} * Real.log 2.
+        (2) Concrete [[3,1,2]]_3 qutrit HarlowHolographicCode (Fin 3) (Fin 3 x Fin 3) (Fin 3) (Fin 3)
+        with explicit ternary isometry entries realizing exact Quantum RT (+ Real.log 3) and exact
+        single-qutrit erasure recovery for every bulk qutrit density matrix rho.
+    - source: "Theorem 2.1"
+      target: "QTEQEC.perturbed_noncomm_jlms_gap_and_benchmarks"
+      status: "proved"
+      note: >-
+        (1) For all p in [0, 1], IsIsometry (pauliStinespring p), and for every 2x2 density matrix rho,
+        partialTraceB (pauliStinespring p * rho * (pauliStinespring p)^H) = depolChannel p rho and
+        IsDensityMatrix (depolChannel p rho). (2) For every HarlowHolographicCode (Fin 2) ([Nonempty H_chi]),
+        r in (0, 1], q in (0, 1), and p in [0, 1]: q != 1/2 -> cohState r * diagRefState q != diagRefState q * cohState r,
+        exact closed-form qRelEntropy rho_A(p) sigma_A(p), exact modular-energy defect
+        Delta_mod(p) = (1/2) * Real.log ((q_p * (1 - q_p)) / (q * (1 - q))) independent of coherence r,
+        and exact decomposition Delta_JLMS(p) = Delta_mod(p) + (binaryEntropy ((1+(1-p)*r)/2) - binaryEntropy ((1+r)/2)).
+        (3) Strict non-commuting separation 0 < Delta_nc(p) for all r in (0, 1], p in (0, 1].
+        (4) Certified rational benchmarks at r = 1, q = 3/4 proving 5 * Delta_mod < Delta_nc at p = 1/4, 1/2
+        and 4 * Delta_mod < Delta_nc at p = 3/4, 1 (Delta_nc(1) = Real.log 2).
+
+review:
+  status: "self-assessed"
+  notes: >-
+    Author manual audit of all Lean 4 theorem statements, definitions, and proof closures combined
+    with local automated LLM-assisted science_checker verification passes (deterministic preflight,
+    Palomar editorial red-team audit, and arXiv Auditor v4.0 manuscript audit). No independent human
+    peer refereeing has occurred.
