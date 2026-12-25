@@ -9,6 +9,7 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\emergencystretch=2em
 
 \hypersetup{
   colorlinks=true,
@@ -31,18 +32,18 @@
 \maketitle
 
 \begin{abstract}
-We present a self-contained Lean 4 and Mathlib formalization (five public theorems, zero custom axioms, zero sorry placeholders) unifying finite-dimensional contracted holographic tensor networks, exact Harlow quantum error correction, non-commuting Jafferis-Lewkowycz-Maldacena-Suh (JLMS) relative entropy, modular Hamiltonian splitting, and a quantitative Perturbed Non-Commuting JLMS Gap Theorem. Building verbatim on Stage I tensor-network min-cut geometry and Mathlib Hermitian matrix spectral theory, the first four theorems formalize the finite-dimensional tensor-network min-cut entropy bound, exact Quantum Ryu-Takayanagi, subregion operator reconstruction, erasure recovery, non-commuting JLMS relative-entropy equality, modular Hamiltonian splitting with Klein rigidity, an explicit non-commuting 2x2 bulk witness, the AME(4,3) tensor network saturating log 9, and the concrete [[3,1,2]]\_3 qutrit holographic code. The fifth theorem introduces an explicit 4-Kraus Pauli Stinespring depolarizing isometry composed with any qubit Harlow holographic code and proves an exact closed-form decomposition of the JLMS relative-entropy defect into a modular-energy (commuting) defect and a pure non-commuting coherence gap. We prove that the modular-energy defect is completely blind to off-diagonal bulk coherence, that the non-commuting gap is strictly positive for all positive noise and coherence, and certify exact rational benchmarks showing that more than 83 percent of the JLMS defect at noise levels p = 1/4 and p = 1/2 lies purely in non-commuting coherence leakage. A clearly separated companion numerical section extends the sweep into the Willow-scale physical error regime (p from 1e-4 to 1e-1), where non-commuting coherence leakage accounts for 92.8 to 94.2 percent of total relative-entropy loss.
+We present a self-contained Lean 4 and Mathlib formalization (five public theorems, zero custom axioms, zero sorry placeholders in Solution.lean, with five deliberate theorem-body sorry placeholders in Challenge.lean) unifying finite-dimensional contracted holographic tensor networks, exact Harlow quantum error correction in the trivial-center Type I factor setting, non-commuting Jafferis-Lewkowycz-Maldacena-Suh (JLMS) relative entropy, modular Hamiltonian splitting, and a quantitative pre-encoding depolarizing JLMS coherence-gap benchmark. Building verbatim on Stage I tensor-network min-cut geometry and Mathlib Hermitian matrix spectral theory, the first four theorems formalize the finite-dimensional tensor-network min-cut entropy bound, exact Quantum Ryu-Takayanagi, subregion operator reconstruction, erasure recovery, non-commuting JLMS relative-entropy equality, modular Hamiltonian splitting with Klein rigidity, an explicit non-commuting 2x2 bulk witness, the {1,2}-cut saturation (log 9) of a concrete AME(4,3) tensor network, and the concrete [[3,1,2]]\_3 qutrit holographic code. The fifth theorem composes the textbook 4-Kraus Pauli Stinespring depolarizing isometry with any qubit Harlow code; because pre-encoding noise cancels the exact holographic encoding via JLMS, the relative-entropy defect splits via Baumgratz-Cramer-Plenio coherence decomposition into a coherence-blind modular-energy defect and a strictly positive non-commuting coherence gap for all r, p in (0, 1], with five certified rational benchmarks at r = 1, q = 3/4. A clearly separated numerical section sweeps physical error rates p from 1e-4 to 1e-1, where coherence leakage accounts for 86.6 to 94.2 percent of total loss at r = 1 (92.8 to 94.2 percent for p from 1e-4 to 1e-3, and 72.2 to 72.5 percent at r = 0.8).
 \end{abstract}
 
 \section{Introduction and Scope}
 \label{sec:intro}
 
-The connection between bulk reconstruction in anti--de Sitter / conformal field theory (AdS/CFT) and quantum error correction (QEC) was formulated by Almheiri, Dong, and Harlow~\cite{ADH2015}, realized in explicit holographic tensor-network models by Pastawski, Yoshida, Harlow, and Preskill~\cite{PYHP2015}, and placed in an operator-algebraic finite-dimensional framework by Harlow~\cite{Harlow2017}. In parallel, Jafferis, Lewkowycz, Maldacena, and Suh (JLMS)~\cite{JLMS2016} established the equality of bulk and boundary relative entropies and the splitting of boundary modular Hamiltonians into an area term plus the bulk modular Hamiltonian, while Cotler et al.~\cite{Cotler2019} established universal approximate-JLMS recovery bounds via Petz maps.
+The connection between bulk reconstruction in anti--de Sitter / conformal field theory (AdS/CFT), Ryu--Takayanagi entanglement entropy~\cite{RT2006}, and quantum error correction (QEC) was formulated by Almheiri, Dong, and Harlow~\cite{ADH2015}, realized in explicit holographic tensor-network models using absolutely maximally entangled states~\cite{Helwig2012} by Pastawski, Yoshida, Harlow, and Preskill~\cite{PYHP2015}, and placed in a finite-dimensional operator-algebraic framework by Harlow~\cite{Harlow2017}. In parallel, Jafferis, Lewkowycz, Maldacena, and Suh (JLMS)~\cite{JLMS2016} established bulk-boundary relative-entropy equality and modular Hamiltonian splitting, while Cotler et al.~\cite{Cotler2019} established universal approximate-JLMS recovery bounds via Petz maps for approximate boundary encodings.
 
-This manuscript accompanies the standalone Lean~4 (\texttt{v4.35.0-rc2}) + Mathlib repository \texttt{quantum-tensor-qec-palomar}, which formalizes five public theorems under \texttt{namespace QTEQEC} using only Lean's three core axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), with zero \texttt{sorry} placeholders and zero external Lean dependencies beyond Mathlib.
+This manuscript accompanies the standalone Lean~4 (\texttt{v4.35.0-rc2}, release-candidate toolchain) + Mathlib repository \texttt{quantum-tensor-qec-palomar}, which formalizes five public theorems under \texttt{namespace QTEQEC} using only Lean's three core axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), with zero \texttt{sorry} placeholders in \texttt{Solution.lean} (and five deliberate theorem-body \texttt{sorry} placeholders in \texttt{Challenge.lean}, zero in definitions) and zero external Lean dependencies beyond Mathlib.
 
-\paragraph{Honest attribution and scope.}
-Theorems~\ref{thm:mincut-qrt}--\ref{thm:ame-qutrit} (Part~I) formalize known foundational theorems of finite-dimensional holographic QEC and matrix quantum information theory~\cite{Klein1931,ADH2015,PYHP2015,JLMS2016,Harlow2017} inside a single unified Lean~4 kernel chain linking Stage~I's contracted \texttt{TensorNetwork} definitions~\cite{Jongsma2026StageI} directly to Mathlib's \texttt{Matrix.IsHermitian.eigenvalues}. Theorem~\ref{thm:jlms-gap} (Part~II) provides a quantitative synthesis and exact certified table quantifying how depolarizing leakage (realized via an explicit 4-Kraus Pauli Stinespring isometry) splits the non-commuting JLMS defect into a coherence-blind modular-energy defect and a strictly positive non-commuting coherence gap. Section~\ref{sec:numerics} reports companion numerical sweeps in the Willow-scale physical error regime ($p \in [10^{-4}, 10^{-1}]$) that are explicitly separated from the Lean-verified theorems. Infinite-dimensional von Neumann algebras (Type~$\mathrm{II}_1$ and Type~$\mathrm{III}_1$), Tomita--Takesaki modular theory, continuum spacetime metrics, and hardware QEC decoders are outside the scope of this work.
+\paragraph{Honest attribution, classical-vs-new partition, and scope.}
+Theorems~\ref{thm:mincut-qrt}--\ref{thm:ame-qutrit} (Section~\ref{sec:part1}) formalize known foundational theorems of finite-dimensional holographic QEC (specifically the trivial-center / Type~I factor special case of Harlow~\cite{Harlow2017}, where the bulk algebra is $\mathcal{L}(H_{\mathrm{bulk}})$ and the area operator is a scalar $\log|H_\chi|$) and matrix quantum information theory~\cite{Klein1931,RT2006,Helwig2012,ADH2015,PYHP2015,JLMS2016,Harlow2017}, unifying 13 verbatim Stage~I \texttt{TensorNetwork} declarations~\cite{Jongsma2026StageI} directly with Mathlib's spectral theory. In Theorem~\ref{thm:jlms-gap} (Section~\ref{sec:part2}), Part~(1) formalizes the textbook 4-Kraus Pauli Stinespring dilation~\cite{Stinespring1955,NielsenChuang2000}; Parts~(2)--(3) compose \emph{pre-encoding} bulk depolarizing noise $\mathcal{D}_p$ with an exact Harlow code (distinct from approximate boundary encoding in Cotler et al.~\cite{Cotler2019}), so exact JLMS (Theorem~\ref{thm:recon-jlms}(3)) cancels the holographic encoding identically and reduces the defect decomposition to single-qubit depolarizing data-processing paired with the Baumgratz--Cramer--Plenio~\cite{BCP2014} relative-entropy-of-coherence splitting on the fixed-point diagonal $\mathcal{P}_\sigma(\rho(r)) = I_2/2$. The program-specific formal synthesis is the unified Lean~4 composition across arbitrary \texttt{HarlowHolographicCode (Fin 2)} and the five certified rational dominance benchmarks in Part~(4). Section~\ref{sec:numerics} reports companion numerical sweeps in the Willow-scale physical error regime ($p \in [10^{-4}, 10^{-1}]$) that are explicitly separated from the Lean-verified theorems. Wider literature priority beyond the cited references is unknown and not claimed. Infinite-dimensional von Neumann algebras (Type~$\mathrm{II}_1$ and Type~$\mathrm{III}_1$), Tomita--Takesaki modular theory, continuum spacetime metrics, and hardware QEC decoders are outside the scope of this work.
 
 \begin{table}[ht]
 \centering
@@ -56,7 +57,7 @@ Manuscript & Lean~4 Identifier (\texttt{QTEQEC.*}) & Core Formalized Content \\
 Thm.~\ref{thm:mincut-qrt} & \texttt{tn\_mincut\_and\_harlow\_qrt} & Contracted TN min-cut \& Harlow QRT \\
 Thm.~\ref{thm:recon-jlms} & \texttt{harlow\_recon\_recovery\_and\_noncomm\_jlms} & Reconstruction, recovery \& JLMS \\
 Thm.~\ref{thm:mod-klein} & \texttt{noncomm\_mod\_splitting\_klein\_and\_witness} & Modular splitting, Klein \& witness \\
-Thm.~\ref{thm:ame-qutrit} & \texttt{ame43\_and\_qutrit\_harlow\_code} & $\mathrm{AME}(4,3)$ ($\log 9$) \& $[[3,1,2]]_3$ \\
+Thm.~\ref{thm:ame-qutrit} & \texttt{ame43\_and\_qutrit\_harlow\_code} & $\mathrm{AME}(4,3)$ $\{1,2\}$-cut \& $[[3,1,2]]_3$ \\
 Thm.~\ref{thm:jlms-gap} & \texttt{perturbed\_noncomm\_jlms\_gap\_and\_benchmarks} & Pauli Stinespring \& JLMS gap \\
 \bottomrule
 \end{tabular}
@@ -68,22 +69,22 @@ Thm.~\ref{thm:jlms-gap} & \texttt{perturbed\_noncomm\_jlms\_gap\_and\_benchmarks
 All matrix quantities are defined on finite-dimensional complex matrices $M \in \mathrm{Matrix}\,n\,n\,\mathbb{C}$ with $[{\tt Fintype}\;n]\;[{\tt DecidableEq}\;n]$.
 
 \begin{definition}[Density Matrices, Entropies, and Modular Energy]
-A matrix $\rho \in \mathrm{Matrix}\,n\,n\,\mathbb{C}$ satisfies \texttt{IsDensityMatrix} if $\rho^\dagger = \rho$, $\rho \succeq 0$ (\texttt{Matrix.PosSemidef}), and $\operatorname{Tr}(\rho) = 1$. Given Hermitian proofs $h_\rho, h_\sigma$ with Mathlib spectral eigenvalues $\lambda_i = h_\rho.\mathrm{eigenvalues}\;i$, $\mu_j = h_\sigma.\mathrm{eigenvalues}\;j$ and orthonormal eigenbases $\{v_i\}$, $\{w_j\}$, we define (in nats):
+A matrix $\rho \in \mathrm{Matrix}\,n\,n\,\mathbb{C}$ satisfies \texttt{IsDensityMatrix} if $\rho^\dagger = \rho$ ($\rho.\mathrm{IsHermitian}$), $\rho$ is positive semidefinite via the quadratic-form predicate $\forall v : n \to \mathbb{C},\; 0 \le (\mathrm{star}\,v \cdot (\rho v)).\mathrm{re}$, and $\operatorname{Tr}(\rho) = 1$. Given Hermitian proofs $h_\rho, h_\sigma$ with Mathlib spectral eigenvalues $\lambda_i$ and $\mu_j$ and orthonormal eigenbases $\{v_i\}$ and $\{w_j\}$, we define (in nats):
 \begin{align}
   S(\rho) &:= -\sum_{i \in n} \lambda_i \log \lambda_i, \label{eq:vn} \\
-  S(\rho \| \sigma) &:= \sum_{i \in n} \lambda_i \log \lambda_i - \sum_{i,j \in n} |\langle v_i, w_j \rangle|^2 \, \lambda_i \log \mu_j, \label{eq:qrel} \\
-  \langle K_\sigma \rangle_\rho &:= -\sum_{i,j \in n} |\langle v_i, w_j \rangle|^2 \, \lambda_i \log \mu_j. \label{eq:mod}
+  S(\rho \| \sigma) &:= \sum_{i,j \in n} \lambda_i \, |\langle w_j, v_i \rangle|^2 \, (\log \lambda_i - \log \mu_j), \label{eq:qrel} \\
+  \langle K_\sigma \rangle_\rho &:= -\sum_{i,j \in n} \lambda_i \, |\langle w_j, v_i \rangle|^2 \, \log \mu_j. \label{eq:mod}
 \end{align}
-Here $0 \log 0 = 0$ via Mathlib's convention $\log 0 = 0$. Partial traces $\operatorname{Tr}_B$ (\texttt{partialTraceB}) and $\operatorname{Tr}_A$ (\texttt{partialTraceA}), Kronecker product $\otimes$ (\texttt{kronMat}), maximally mixed state $\tau_\chi = |\chi|^{-1} I_\chi$ (\texttt{maxMixed}), and isometry condition $V^\dagger V = I$ (\texttt{IsIsometry}) follow standard definitions.
+Here $0 \log 0 = 0$ via Mathlib's totalized convention $\log 0 = 0$; in all relative-entropy and modular-energy theorems below, the bulk reference state $\sigma$ is restricted to full rank ($\forall j,\; 0 < \mu_j$), which guarantees $\mathrm{supp}(\rho_A) \subseteq \mathrm{supp}(\sigma_A)$ on the boundary image $\mathrm{im}(U_A)$ so~\eqref{eq:qrel}--\eqref{eq:mod} agree verbatim with the standard quantum relative entropy $\operatorname{Tr}(\rho(\log\rho - \log\sigma))$ and modular expectation $-\operatorname{Tr}(\rho \log \sigma)$. Partial trace $\operatorname{Tr}_B$ (\texttt{partialTraceB}), Kronecker product $\otimes$ (\texttt{kronMat}), maximally mixed state $\tau_\chi = |\chi|^{-1} I_\chi$ (\texttt{maxMixed}), and isometry condition $V^\dagger V = I$ (\texttt{IsIsometry}) follow standard definitions.
 \end{definition}
 
 \begin{definition}[Stage~I Contracted Tensor Networks and Harlow Holographic Codes]
-A finite 4-boundary tensor network $N = (V, E, d, \mathrm{bdry}, \mathrm{src}, \mathrm{dst}, \mathrm{bondDim}, \mathrm{vertex})$ (\texttt{TensorNetwork}) contracts over all internal bond assignments to a 4-partite tensor $T = \mathrm{tnContract}(N)$. For any $L \subseteq \mathrm{Fin}\,4$, $\mathrm{reducedDensityMatrix}(T, L)$ is the normalized bipartite Gram matrix $M M^\dagger / \|T\|^2$, $\mathrm{cutEntropy}(T, L) = S(\rho_L)/\log 2$, and
+A finite 4-boundary tensor network $N = (V, E, d, \mathrm{bdry}, \mathrm{src}, \mathrm{dst}, \mathrm{bondDim}, \mathrm{vertex})$ (\texttt{TensorNetwork}) carries positive bond dimensions (\texttt{bondDim\_pos}: $\forall e,\; 0 < \mathrm{bondDim}(e)$) and local vertex tensors (\texttt{vertex\_local}: $\mathrm{vertex}(v, \alpha, x)$ depends only on edges incident to $v$ and boundary legs $s$ with $\mathrm{bdry}(s) = v$). Contracting over all internal bond assignments yields the 4-partite tensor $T = \mathrm{tnContract}(N)$. For any $L \subseteq \mathrm{Fin}\,4$, $\mathrm{reducedDensityMatrix}(T, L)$ is the normalized bipartite Gram matrix $M M^\dagger / \|T\|^2$, $\mathrm{cutEntropy}(T, L) = S(\rho_L)/\log 2$, and
 \begin{equation}
   \mathrm{rtMinCutArea}(N, L) := \inf_{C \in \mathrm{homologousCuts}(N,L)} \frac{\log \prod_{e \in \mathrm{tnCutEdges}(N,C)} \mathrm{bondDim}(e)}{\log 2}.
 \end{equation}
 
-A \texttt{HarlowHolographicCode} over finite types $(H_{\mathrm{bulk}}, H_A, H_{A^c}, H_\chi)$ consists of two isometries $U_A : H_{\mathrm{bulk}} \times H_\chi \to H_A$ and $U_{A^c} : H_\chi \to H_{A^c}$. Its encoding isometry $V = \mathrm{harlowIsometry}(\mathrm{code}) : H_{\mathrm{bulk}} \to H_A \times H_{A^c}$ is
+A \texttt{HarlowHolographicCode} over finite types $(H_{\mathrm{bulk}}, H_A, H_{A^c}, H_\chi)$ (the trivial-center / Type~I factor setting of~\cite{Harlow2017}) consists of two isometries $U_A : H_{\mathrm{bulk}} \times H_\chi \to H_A$ and $U_{A^c} : H_\chi \to H_{A^c}$. Its encoding isometry $V = \mathrm{harlowIsometry}(\mathrm{code}) : H_{\mathrm{bulk}} \to H_A \times H_{A^c}$ is
 \begin{equation}
   V_{(a, a^c), b} := \frac{1}{\sqrt{|H_\chi|}} \sum_{\chi \in H_\chi} (U_A)_{a,(b,\chi)} \, (U_{A^c})_{a^c, \chi},
   \qquad
@@ -96,7 +97,7 @@ A \texttt{HarlowHolographicCode} over finite types $(H_{\mathrm{bulk}}, H_A, H_{
 
 \begin{theorem}[Contracted Tensor-Network Min-Cut Bound and Exact Harlow QRT]
 \label{thm:mincut-qrt}
-\noindent\emph{Lean~4:} \texttt{QTEQEC.tn\_mincut\_and\_harlow\_qrt}.
+\noindent\emph{Lean~4:} \texttt{QTEQEC.\allowbreak tn\_mincut\_and\_harlow\_qrt}.
 \begin{enumerate}
   \item For every finite \texttt{TensorNetwork} $N$ on $(V, E)$ with boundary dimensions $d : \mathrm{Fin}\,4 \to \mathbb{N}$, injective boundary map \texttt{Function.Injective N.bdry}, nonzero contraction \texttt{tensorNormSq (tnContract N) $\neq$ 0}, and every boundary subset $L \subseteq \mathrm{Fin}\,4$, the reduced density matrix $\rho_L := \mathrm{reducedDensityMatrix}(\mathrm{tnContract}\,N, L)$ satisfies \texttt{IsDensityMatrix $\rho_L$},
   \begin{equation}
@@ -120,7 +121,7 @@ For Part~(1), given any homologous cut $C \in \mathrm{homologousCuts}(N, L)$, pa
 
 \begin{theorem}[Harlow Subregion Reconstruction, Erasure Recovery, and Non-Commuting JLMS]
 \label{thm:recon-jlms}
-\noindent\emph{Lean~4:} \texttt{QTEQEC.harlow\_recon\_recovery\_and\_noncomm\_jlms}.
+\noindent\emph{Lean~4:} \texttt{QTEQEC.\allowbreak harlow\_recon\_recovery\_and\_noncomm\_jlms}.
 For every finite-dimensional \texttt{HarlowHolographicCode} $\mathrm{code}$ on $(H_{\mathrm{bulk}}, H_A, H_{A^c}, H_\chi)$ with $[{\tt Nonempty}\;H_\chi]$:
 \begin{enumerate}
   \item \textbf{Exact operator reconstruction:} For every bulk operator $O \in \mathrm{Matrix}\,H_{\mathrm{bulk}}\,H_{\mathrm{bulk}}\,\mathbb{C}$, there exists $O_A := U_A (O \otimes I_\chi) U_A^\dagger$ such that $(O_A \otimes I_{A^c}) V = V O$.
@@ -128,7 +129,7 @@ For every finite-dimensional \texttt{HarlowHolographicCode} $\mathrm{code}$ on $
   \begin{equation}
     \operatorname{Tr}_\chi\!\left(U_A^\dagger \, \operatorname{Tr}_{A^c}(\mathrm{harlowEncode}(\mathrm{code}, \rho)) \, U_A\right) = \rho.
   \end{equation}
-  \item \textbf{Exact non-commuting JLMS:} For all bulk density matrices $\rho, \sigma$ with strictly positive reference spectrum ($\forall j,\; 0 < h_\sigma.\mathrm{eigenvalues}\;j$), there exist density-matrix certificates $h_{\rho_A}, h_{\sigma_A}$ for $\rho_A, \sigma_A$ such that
+  \item \textbf{Exact non-commuting JLMS:} For all bulk density matrices $\rho, \sigma$ with strictly positive reference spectrum ($\forall j,\; 0 < \mu_j$), there exist density-matrix certificates $h_{\rho_A}, h_{\sigma_A}$ for $\rho_A, \sigma_A$ such that
   \begin{equation}
     S(\rho_A \| \sigma_A) = S(\rho \| \sigma).
   \end{equation}
@@ -141,38 +142,40 @@ Parts~(1) and~(2) follow from $U_A^\dagger U_A = I$ and $\operatorname{Tr}_\chi(
 
 \begin{theorem}[Non-Commuting Modular Splitting, Klein Rigidity, and Explicit Witness]
 \label{thm:mod-klein}
-\noindent\emph{Lean~4:} \texttt{QTEQEC.noncomm\_mod\_splitting\_klein\_and\_witness}.
+\noindent\emph{Lean~4:} \texttt{QTEQEC.\allowbreak noncomm\_mod\_splitting\_klein\_and\_witness}.
 \begin{enumerate}
-  \item For every \texttt{HarlowHolographicCode} $\mathrm{code}$ ($[{\tt Nonempty}\;H_\chi]$) and all bulk density matrices $\rho, \sigma$ with $\forall j,\; 0 < h_\sigma.\mathrm{eigenvalues}\;j$:
+  \item For every \texttt{HarlowHolographicCode} $\mathrm{code}$ ($[{\tt Nonempty}\;H_\chi]$) and all bulk density matrices $\rho, \sigma$ with $\forall j,\; 0 < \mu_j$:
   \begin{align}
     \langle K_{\sigma_A} \rangle_{\rho_A} &= \log |H_\chi| + \langle K_\sigma \rangle_\rho, \\
-    S(\rho_A \| \sigma_A) &= \big(\langle K_{\sigma_A} \rangle_{\rho_A} - \langle K_{\sigma_A} \rangle_{\sigma_A}\big) - \big(S(\rho_A) - S(\sigma_A)\big), \\
-    0 &\le S(\rho_A \| \sigma_A), \qquad S(\rho_A \| \sigma_A) = 0 \iff \rho = \sigma.
+    \big(\langle K_{\sigma_A} \rangle_{\rho_A} - \langle K_{\sigma_A} \rangle_{\sigma_A}\big) - \big(S(\rho_A) - S(\sigma_A)\big) &= S(\rho \| \sigma) = S(\rho_A \| \sigma_A), \\
+    0 \le S(\rho_A \| \sigma_A), \qquad S(\rho_A \| \sigma_A) = 0 &\iff \rho = \sigma.
   \end{align}
-  \item There exist explicit $2 \times 2$ bulk density matrices $\rho, \sigma$ satisfying $\rho \sigma \neq \sigma \rho$, $\forall j,\; 0 < h_\sigma.\mathrm{eigenvalues}\;j$, and $0 < S(\rho \| \sigma)$, such that for every \texttt{HarlowHolographicCode} on $(\mathrm{Fin}\,2, H_A, H_{A^c}, H_\chi)$ ($[{\tt Nonempty}\;H_\chi]$), $S(\rho_A \| \sigma_A) = S(\rho \| \sigma) > 0$.
+  (In Lean, the modular-entropy decomposition RHS is written as bulk $S(\rho \| \sigma)$, which equals boundary $S(\rho_A \| \sigma_A)$ by Theorem~\ref{thm:recon-jlms}(3).)
+  \item There exist explicit $2 \times 2$ bulk density matrices $\rho, \sigma$ satisfying $\rho \sigma \neq \sigma \rho$, $\forall j,\; 0 < \mu_j$, and $0 < S(\rho \| \sigma)$, such that for every \texttt{HarlowHolographicCode} on $(\mathrm{Fin}\,2, H_A, H_{A^c}, H_\chi)$ ($[{\tt Nonempty}\;H_\chi]$), $S(\rho_A \| \sigma_A) = S(\rho \| \sigma) > 0$.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[{Concrete $\mathrm{AME}(4,3)$ Tensor Network and $[[3,1,2]]_3$ Qutrit Code}]
+\begin{theorem}[{Concrete $\mathrm{AME}(4,3)$ $\{1,2\}$-Cut Witness and $[[3,1,2]]_3$ Qutrit Code}]
 \label{thm:ame-qutrit}
-\noindent\emph{Lean~4:} \texttt{QTEQEC.ame43\_and\_qutrit\_harlow\_code}.
+\noindent\emph{Lean~4:} \texttt{QTEQEC.\allowbreak ame43\_and\_qutrit\_harlow\_code}.
 \begin{enumerate}
   \item There exists a concrete Stage~I \texttt{TensorNetwork} on $(\mathrm{Fin}\,4, \mathrm{Fin}\,3)$ with local dimension $3$, injective \texttt{bdry}, nonzero contraction \texttt{tensorNormSq (tnContract N) $\neq$ 0}, $\mathrm{rtMinCutArea}(N, \{1,2\}) = \log 9 / \log 2$, and exact saturation
   \begin{equation}
     S(\mathrm{reducedDensityMatrix}(\mathrm{tnContract}\,N, \{1,2\})) = \mathrm{rtMinCutArea}(N, \{1,2\}) \cdot \log 2 = \log 9.
   \end{equation}
-  \item There exists a concrete \texttt{HarlowHolographicCode (Fin 3) (Fin 3 $\times$ Fin 3) (Fin 3) (Fin 3)} whose encoding isometry satisfies
+  (The internal witness in \texttt{Solution/Part1.lean} is the full $\mathrm{AME}(4,3)$ tensor network; the public existential statement certifies the $\{1,2\}$ cut saturation.)
+  \item There exists a concrete \texttt{HarlowHolographicCode} on $(\mathrm{Fin}\,3, \mathrm{Fin}\,3 \times \mathrm{Fin}\,3, \mathrm{Fin}\,3, \mathrm{Fin}\,3)$ whose encoding isometry satisfies
   \begin{equation}
     V_{((a_1, a_2), a_3), b} = \begin{cases} 1/\sqrt{3} & \text{if } a_1 = b + a_3 \text{ and } a_2 = b + 2 a_3 \pmod{3}, \\ 0 & \text{otherwise}, \end{cases}
   \end{equation}
-  and realizes exact Quantum Ryu--Takayanagi ($S(\rho_A) = S(\rho) + \log 3$) and exact single-qutrit erasure recovery for every bulk qutrit density matrix $\rho \in \mathrm{Matrix}\,(\mathrm{Fin}\,3)\,(\mathrm{Fin}\,3)\,\mathbb{C}$.
+  and realizes exact Quantum Ryu--Takayanagi ($S(\rho_A) = S(\rho) + \log 3$) and exact erasure recovery of the complementary qutrit $a_3$ ($H_{A^c}$) for every bulk qutrit density matrix $\rho \in \mathrm{Matrix}\,(\mathrm{Fin}\,3)\,(\mathrm{Fin}\,3)\,\mathbb{C}$.
 \end{enumerate}
 \end{theorem}
 
-\section{Part~II: The Perturbed Non-Commuting JLMS Gap Theorem}
+\section{Part~II: Pre-Encoding Depolarizing JLMS Coherence-Gap Benchmark}
 \label{sec:part2}
 
-Exact Harlow codes satisfy $\Delta_{\mathrm{JLMS}} := S(\rho \| \sigma) - S(\rho_A \| \sigma_A) = 0$. To quantify how physical noise degrades bulk-boundary distinguishability---and specifically how much of the loss is invisible to commuting/diagonal approximations and modular energy---we compose any qubit Harlow code with the 1-parameter depolarizing channel $\mathcal{D}_p(\rho) := (1-p)\rho + p\frac{I_2}{2}$ ($p \in [0, 1]$), realized via the explicit 4-Kraus Pauli Stinespring isometry $W_p : \mathbb{C}^2 \to \mathbb{C}^2 \otimes \mathbb{C}^4$ (\texttt{pauliStinespring p}) with Kraus operators $\sqrt{1 - \frac{3}{4}p}\,I, \sqrt{\frac{p}{4}}\,X, \sqrt{\frac{p}{4}}\,Y, \sqrt{\frac{p}{4}}\,Z$.
+Exact Harlow codes satisfy $\Delta_{\mathrm{JLMS}} := S(\rho \| \sigma) - S(\rho_A \| \sigma_A) = 0$. To quantify how pre-encoding bulk depolarizing noise splits relative-entropy loss between modular energy and non-commuting coherence, we compose any qubit Harlow code with the 1-parameter depolarizing channel $\mathcal{D}_p(\rho) := (1-p)\rho + p\frac{I_2}{2}$ ($p \in [0, 1]$), realized via the textbook 4-Kraus Pauli Stinespring isometry $W_p : \mathbb{C}^2 \to \mathbb{C}^2 \otimes \mathbb{C}^4$ (\texttt{pauliStinespring p}) with Kraus operators $\sqrt{1 - \frac{3}{4}p}\,I, \sqrt{\frac{p}{4}}\,X, \sqrt{\frac{p}{4}}\,Y, \sqrt{\frac{p}{4}}\,Z$~\cite{Stinespring1955,NielsenChuang2000}.
 
 For $r \in (0, 1]$ and $q \in (0, 1)$, define the coherent bulk state and full-rank diagonal reference state
 \begin{equation}
@@ -180,11 +183,11 @@ For $r \in (0, 1]$ and $q \in (0, 1)$, define the coherent bulk state and full-r
   \qquad
   \sigma(q) := \begin{pmatrix} q & 0 \\ 0 & 1-q \end{pmatrix},
 \end{equation}
-and binary Shannon entropy $h_2(x) := -(x \log x + (1-x) \log(1-x))$. Notice that $\rho(r)$ and $\sigma(q)$ do not commute whenever $q \neq 1/2$, while the $\sigma$-pinched (commuting) diagonal part of $\rho(r)$ is $\mathcal{P}_\sigma(\rho(r)) = I_2/2$.
+and binary Shannon entropy $h_2(x) := -(x \log x + (1-x) \log(1-x))$. Notice that $\rho(r)$ and $\sigma(q)$ do not commute whenever $q \neq 1/2$, while the $\sigma$-pinched diagonal part $\mathcal{P}_\sigma(\rho(r)) = I_2/2$ is a fixed point of $\mathcal{D}_p$.
 
-\begin{theorem}[Perturbed Non-Commuting JLMS Gap Theorem and Certified Benchmarks]
+\begin{theorem}[Pre-Encoding Depolarizing JLMS Coherence-Gap Theorem and Certified Benchmarks]
 \label{thm:jlms-gap}
-\noindent\emph{Lean~4:} \texttt{QTEQEC.perturbed\_noncomm\_jlms\_gap\_and\_benchmarks}.
+\noindent\emph{Lean~4:} \texttt{QTEQEC.\allowbreak perturbed\_noncomm\_jlms\_gap\_and\_benchmarks}.
 \begin{enumerate}
   \item \textbf{Stinespring isometric realization:} For every $p \in [0, 1]$, \texttt{IsIsometry (pauliStinespring p)} holds, and for every $2 \times 2$ density matrix $\rho$,
   \begin{equation}
@@ -204,13 +207,13 @@ and binary Shannon entropy $h_2(x) := -(x \log x + (1-x) \log(1-x))$. Notice tha
       S(\rho_A(p) \| \sigma_A(p)) = -\frac{1}{2}\log\!\big(4 q_p (1 - q_p)\big) + \left(\log 2 - h_2\!\left(\frac{1 + (1-p)r}{2}\right)\right).
       \label{eq:exact-qrel-p}
     \end{equation}
-    \item Exact modular-energy defect (100\% independent of off-diagonal coherence $r$, equal to the commuting defect):
+    \item Exact modular-energy defect (independent of coherence $r$, equal to the $r \to 0^+$ commuting limit):
     \begin{equation}
       \Delta_{\mathrm{mod}}(p) := \langle K_{\sigma(q)} \rangle_{\rho(r)} - \big(\langle K_{\sigma_A(p)} \rangle_{\rho_A(p)} - \log |H_\chi|\big)
       = \frac{1}{2}\log\!\left(\frac{q_p(1-q_p)}{q(1-q)}\right).
       \label{eq:exact-dmod}
     \end{equation}
-    \item Exact non-commuting JLMS defect decomposition:
+    \item Exact non-commuting JLMS defect decomposition (Baumgratz--Cramer--Plenio coherence split~\cite{BCP2014} lifted through exact Harlow JLMS):
     \begin{align}
       \Delta_{\mathrm{JLMS}}(p) &:= S(\rho(r) \| \sigma(q)) - S(\rho_A(p) \| \sigma_A(p)) \nonumber \\
       &= \Delta_{\mathrm{mod}}(p) + \underbrace{\left(h_2\!\left(\frac{1 + (1-p)r}{2}\right) - h_2\!\left(\frac{1 + r}{2}\right)\right)}_{\displaystyle \Delta_{\mathrm{nc}}(p)}.
@@ -229,13 +232,13 @@ and binary Shannon entropy $h_2(x) := -(x \log x + (1-x) \log(1-x))$. Notice tha
 \end{theorem}
 
 \begin{proof}[Proof outline]
-For Part~(1), expanding the 4-term Pauli sum entrywise gives $W_p^\dagger W_p = (1 - \frac{3}{4}p + \frac{3}{4}p) I_2 = I_2$ and $\operatorname{Tr}_{\mathrm{Fin}\,4}(W_p \rho W_p^\dagger) = (1-p)\rho + \frac{p}{2}\operatorname{Tr}(\rho)I_2 = \mathcal{D}_p(\rho)$ whenever $\operatorname{Tr}(\rho) = 1$. For Part~(2), direct evaluation gives $\mathcal{D}_p(\rho(r)) = \rho((1-p)r)$ and $\mathcal{D}_p(\sigma(q)) = \sigma(q_p)$. By Theorems~\ref{thm:recon-jlms}--\ref{thm:mod-klein}, $S(\rho_A(p)\|\sigma_A(p)) = S(\rho((1-p)r)\|\sigma(q_p))$ and $\langle K_{\sigma_A(p)}\rangle_{\rho_A(p)} - \log|H_\chi| = \langle K_{\sigma(q_p)}\rangle_{\rho((1-p)r)}$. Diagonalizing $\rho(s)$ via the Hadamard matrix yields eigenvalues $(1 \pm s)/2$, so $S(\rho(s)) = h_2((1+s)/2)$ and $\langle K_{\sigma(q)}\rangle_{\rho(s)} = -\frac{1}{2}\log(q(1-q))$ (independent of $s$), yielding~\eqref{eq:exact-qrel-p}--\eqref{eq:exact-djlms} by exact logarithm algebra. Part~(3) follows because $h_2'(x) = \log((1-x)/x) < 0$ on $(1/2, 1)$, making $h_2$ strictly decreasing on $[1/2, 1]$. Part~(4) reduces to exact rational power inequalities via \texttt{Real.log\_lt\_log} and \texttt{norm\_num} (e.g.\ at $p = 1$, $2\log(4/3) < \log 2 \iff 16/9 < 2$).
+For Part~(1), expanding the 4-term Pauli sum entrywise gives $W_p^\dagger W_p = (1 - \frac{3}{4}p + \frac{3}{4}p) I_2 = I_2$ and $\operatorname{Tr}_{\mathrm{Fin}\,4}(W_p \rho W_p^\dagger) = (1-p)\rho + \frac{p}{2}\operatorname{Tr}(\rho)I_2 = \mathcal{D}_p(\rho)$ whenever $\operatorname{Tr}(\rho) = 1$. For Part~(2), direct evaluation gives $\mathcal{D}_p(\rho(r)) = \rho((1-p)r)$ and $\mathcal{D}_p(\sigma(q)) = \sigma(q_p)$. By Theorems~\ref{thm:recon-jlms}--\ref{thm:mod-klein}, the exact Harlow encoding cancels identically: $S(\rho_A(p)\|\sigma_A(p)) = S(\rho((1-p)r)\|\sigma(q_p))$ and $\langle K_{\sigma_A(p)}\rangle_{\rho_A(p)} - \log|H_\chi| = \langle K_{\sigma(q_p)}\rangle_{\rho((1-p)r)}$. Diagonalizing $\rho(s)$ via the Hadamard matrix yields eigenvalues $(1 \pm s)/2$, so $S(\rho(s)) = h_2((1+s)/2)$ and $\langle K_{\sigma(q)}\rangle_{\rho(s)} = -\frac{1}{2}\log(q(1-q))$ (independent of $s$), yielding~\eqref{eq:exact-qrel-p}--\eqref{eq:exact-djlms} by exact logarithm algebra. Part~(3) follows because $h_2'(x) = \log((1-x)/x) < 0$ on $(1/2, 1)$, making $h_2$ strictly decreasing on $[1/2, 1]$. Part~(4) reduces to exact rational power inequalities via logarithm monotonicity (e.g.\ at $p = 1$, $2\log(4/3) < \log 2 \iff 16/9 < 2$).
 \end{proof}
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Certified Perturbed Non-Commuting JLMS Gap Table from Theorem~\ref{thm:jlms-gap} at $q = 3/4$ (values in nats; exact inequalities at $r=1$ kernel-verified in Lean~4). Notice $\Delta_{\mathrm{mod}}(p)$ is identical for $r=1$ and $r=1/2$, while $\Delta_{\mathrm{nc}}(p)$ accounts for $>82.8\%$ of the total JLMS defect at $r=1$.}
+\caption{Certified Pre-Encoding Depolarizing JLMS Coherence-Gap Table from Theorem~\ref{thm:jlms-gap} at $q = 3/4$ (values in nats; the five dominance inequalities at $r=1$ are kernel-verified in Lean~4). Notice $\Delta_{\mathrm{mod}}(p)$ is identical for $r=1$ and $r=1/2$, while $\Delta_{\mathrm{nc}}(p)$ accounts for $>82.8\%$ of the total JLMS defect at $r=1$.}
 \label{tab:jlms-certified}
 \begin{tabular}{@{}ccccccc@{}}
 \toprule
@@ -260,12 +263,12 @@ $(0.5, 3/4)$ & $1.00$ & $0.000000$ & $0.274653$ & $0.143841$ & $0.130812$ & $47.
 
 \textit{Scope note: The floating-point sweep in Table~\ref{tab:willow-sweep} is a companion numerical evaluation of the exact closed-form formulas~\eqref{eq:exact-qrel-p}--\eqref{eq:exact-djlms} in IEEE-754 double precision and is separate from the Lean~4 kernel-verified theorems of Sections~\ref{sec:part1}--\ref{sec:part2}.}
 
-In the low-noise superconducting and trapped-ion physical error regime ($p \in [10^{-4}, 10^{-1}]$, encompassing Willow-scale two-qubit error rates $p \sim 10^{-3}$--$3\times 10^{-3}$), the modular-energy defect scales linearly, $\Delta_{\mathrm{mod}}(p) = \frac{1}{2}\log(1 + O(p)) = O(p)$. By contrast, for a pure coherent bulk state ($r = 1$), $\Delta_{\mathrm{nc}}(p) = h_2(1 - p/2) = \frac{p}{2}\log(2/p) + O(p)$ scales super-linearly as $p \log(1/p)$. Consequently, $\lim_{p \to 0^+} \Delta_{\mathrm{nc}}(p) / \Delta_{\mathrm{JLMS}}(p) = 1$, and at $p = 10^{-3}$ more than $92.8\%$ of the entire JLMS relative-entropy loss ($12.91\times$ larger than $\Delta_{\mathrm{mod}}$) resides purely in non-commuting coherence leakage invisible to modular energy.
+In the low-noise physical error regime ($p \in [10^{-4}, 10^{-1}]$, encompassing Willow-scale two-qubit error rates $p \sim 10^{-3}$--$3\times 10^{-3}$), the modular-energy defect scales linearly, $\Delta_{\mathrm{mod}}(p) = \frac{1}{2}\log(1 + O(p)) = O(p)$. By contrast, for a pure coherent state ($r = 1$), $\Delta_{\mathrm{nc}}(p) = h_2(1 - p/2) = \frac{p}{2}\log(2/p) + O(p)$ scales super-linearly as $p \log(1/p)$ (this boundary $p\log(1/p)$ entropy singularity is a generic pure-state feature of $h_2$ shared by commuting pure states such as $|0\rangle\langle 0|$; for $\rho(r)$ with diagonal $I_2/2$, the specific effect is that this entire entropy jump is invisible to $\Delta_{\mathrm{mod}}(p)$). Over $p \in [10^{-4}, 10^{-1}]$ at $r = 1, q = 3/4$, $\Delta_{\mathrm{nc}}/\Delta_{\mathrm{JLMS}}$ spans $86.6\%$ to $94.2\%$ (reaching $92.8\%$ at $p = 10^{-3}$, $12.91\times$ larger than $\Delta_{\mathrm{mod}}$), while at $r = 0.8$ it remains $72.2\%$ to $72.5\%$.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Companion numerical sweep of~\eqref{eq:exact-dmod}--\eqref{eq:exact-djlms} across Willow-scale physical depolarizing error rates $p \in [10^{-4}, 10^{-1}]$ at $q = 3/4$ (nats), alongside the Pinsker lower bound $\frac{1}{2}\|\rho_A(p)-\sigma_A(p)\|_1^2$ on $S(\rho_A(p)\|\sigma_A(p))$.}
+\caption{Companion numerical sweep of~\eqref{eq:exact-dmod}--\eqref{eq:exact-djlms} across Willow-scale physical depolarizing error rates $p \in [10^{-4}, 10^{-1}]$ at $q = 3/4$ (nats).}
 \label{tab:willow-sweep}
 \begin{tabular}{@{}ccccccc@{}}
 \toprule
@@ -289,9 +292,9 @@ $0.8$ & $10^{-1}$ & $0.110585$ & $0.030704$ & $0.079881$ & $72.2\%$ & $2.60\time
 \section{Verification and Reproducibility}
 \label{sec:verification}
 
-The Lean~4 formalization is pinned to \texttt{leanprover/lean4:v4.35.0-rc2} and Mathlib commit \texttt{065356127b1dc0016f66b7283ce0ce2c4055aa55}. Every module (\texttt{Solution/Defs.lean}, \texttt{Solution/Part1.lean}, \texttt{Solution/Part2.lean}, and \texttt{Solution.lean}) compiles under \texttt{-DwarningAsError=true} with zero errors, zero warnings, and zero \texttt{sorry}. Axiom auditing (\texttt{\#print axioms}) confirms that all five theorems in Table~\ref{tab:traceability} depend strictly on \texttt{[propext, Quot.sound, Classical.choice]}.
+The Lean~4 formalization is pinned to \texttt{leanprover/lean4:v4.35.0-rc2} (a release-candidate toolchain) and Mathlib commit \texttt{065356127b1dc0016f66\allowbreak b7283ce0ce2c4055aa55}. Every proof module (\texttt{Solution/Defs.lean}, \texttt{Solution/Part1.lean}, \texttt{Solution/Part2.lean}, and \texttt{Solution.lean}) compiles under \texttt{-DwarningAsError=true} with zero errors, zero warnings, and zero \texttt{sorry} (with six stylistic warning linters---\texttt{unusedVariables}, \texttt{deprecated}, \texttt{unusedSimpArgs}, \texttt{unusedTactic}, \texttt{unnecessarySeqFocus}, and \texttt{unreachableTactic}---disabled in \texttt{Part1.lean} and \texttt{Part2.lean}; \texttt{Challenge.lean} contains five deliberate theorem-body \texttt{sorry} placeholders and zero in definitions). Axiom auditing (\texttt{\#print axioms}) confirms that all five theorems in Table~\ref{tab:traceability} depend strictly on \texttt{[propext, Quot.sound, Classical.choice]}. In the arXiv ancillary directory \texttt{anc/}, \texttt{QTEQECCore.lean} is a copy of the 188-line \texttt{Solution.lean} entrypoint accompanied by \texttt{Solution/Defs.lean}, \texttt{Solution/Part1.lean}, \texttt{Solution/Part2.lean}, and the pinned \texttt{lakefile.toml} (targeting \texttt{Solution}). Informal proof outlines, literature comparisons, and Section~\ref{sec:numerics} numerical sweeps were author-reviewed outside the Lean~4 kernel.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
 
 \bibitem{ADH2015}
 A.~Almheiri, X.~Dong, and D.~Harlow,
@@ -313,6 +316,11 @@ D.~Harlow,
 \emph{The Ryu--Takayanagi Formula from Quantum Error Correction},
 Commun.\ Math.\ Phys.\ \textbf{354} (2017), 865--912, \texttt{arXiv:1607.03901}.
 
+\bibitem{BCP2014}
+T.~Baumgratz, M.~Cramer, and M.~B.~Plenio,
+\emph{Quantifying Coherence},
+Phys.\ Rev.\ Lett.\ \textbf{113} (2014), 140401, \texttt{arXiv:1311.0275}.
+
 \bibitem{Cotler2019}
 J.~Cotler, P.~Hayden, G.~Penington, G.~Salton, B.~Swingle, and M.~Walter,
 \emph{Entanglement Wedge Reconstruction via Universal Recovery Channels},
@@ -321,7 +329,27 @@ Phys.\ Rev.\ X \textbf{9} (2019), 031011, \texttt{arXiv:1704.05839}.
 \bibitem{Klein1931}
 O.~Klein,
 \emph{Zur quantenmechanischen Begr\"undung des zweiten Hauptsatzes der W\"armetheorie},
-Z.\ Phys.\ \textbf{72} (1931), 767--775, \texttt{doi:10.1007/BF01342536}.
+Z.\ Phys.\ \textbf{72} (1931), 767--775, \texttt{doi:10.1007/BF01341997}.
+
+\bibitem{RT2006}
+S.~Ryu and T.~Takayanagi,
+\emph{Holographic Derivation of Entanglement Entropy from the anti--de Sitter Space/Conformal Field Theory Correspondence},
+Phys.\ Rev.\ Lett.\ \textbf{96} (2006), 181602, \texttt{arXiv:hep-th/0603001}.
+
+\bibitem{Helwig2012}
+W.~Helwig, W.~Cui, J.~I.~Latorre, A.~Riera, and H.-K.~Lo,
+\emph{Absolute maximal entanglement and quantum secret sharing},
+Phys.\ Rev.\ A \textbf{86} (2012), 052335, \texttt{arXiv:1204.2289}.
+
+\bibitem{Stinespring1955}
+W.~F.~Stinespring,
+\emph{Positive functions on $C^*$-algebras},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{6} (1955), 211--216, \texttt{doi:10.1090/S0002-9939-1955-0069403-4}.
+
+\bibitem{NielsenChuang2000}
+M.~A.~Nielsen and I.~L.~Chuang,
+\emph{Quantum Computation and Quantum Information},
+Cambridge University Press, 2000.
 
 \bibitem{Jongsma2026StageI}
 E.~Jongsma,

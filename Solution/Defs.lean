@@ -82,9 +82,6 @@ noncomputable def rtMinCutArea {V E : Type*} [Fintype V] [DecidableEq V] [Fintyp
   sInf ((homologousCuts N L : Set (Finset V)).image
     (fun A => Real.log (rtCutBond N A : ℝ) / Real.log 2))
 
--- ============================================================================
--- PART B: STAGE II/III PART I `QTH` MATRIX QIT DEFINITIONS (VERBATIM BRIDGE)
--- ============================================================================
 
 /-- Finite-dimensional density matrix: Hermitian, positive semidefinite, unit trace. -/
 def IsDensityMatrix {n : Type*} [Fintype n] [DecidableEq n] (ρ : Matrix n n ℂ) : Prop :=
@@ -119,9 +116,6 @@ def partialTraceA {m n : Type*} [Fintype m]
     (ρ : Matrix (m × n) (m × n) ℂ) : Matrix n n ℂ :=
   Matrix.of fun j j' => ∑ i : m, ρ (i, j) (i, j')
 
--- ============================================================================
--- PART C: STAGE IV HOLOGRAPHIC QUANTUM ERROR CORRECTION DEFINITIONS
--- ============================================================================
 
 /-- Complex matrix isometry `Vᴴ * V = 1`. -/
 def IsIsometry {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
@@ -178,7 +172,7 @@ noncomputable def harlowEncode
   harlowIsometry code * ρ * (harlowIsometry code).conjTranspose
 
 -- ============================================================================
--- TARGET THEOREMS (STAGE IV: `target_13`, `target_14`, `target_15`, `target_16`)
+-- TARGET THEOREMS (Holographic QEC: `headline theorem`, `headline theorem`, `headline theorem`, `headline theorem`)
 
 /-- Binary Shannon entropy `h₂(x) = -(x log x + (1 - x) log (1 - x))` in nats. -/
 noncomputable def binaryEntropy (x : ℝ) : ℝ :=

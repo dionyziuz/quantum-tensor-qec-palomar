@@ -352,9 +352,6 @@ private lemma h1_026_ptB_kronMat {m n : Type*} [Fintype m] [Fintype n] [Decidabl
   rw [← Finset.mul_sum]
   exact mul_comm _ _
 
-private def h1_027_of : (m → n → α) ≃ (Matrix m n α) where
-  toFun := id
-  invFun := id
 
 private lemma h1_028_alpha_eq {χ : Type*} [Fintype χ] [Nonempty χ] :
     ((1 / Real.sqrt (Fintype.card χ : ℝ) : ℝ) : ℂ) =

@@ -23,25 +23,36 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`
   `qRelEntropy ρ_A σ_A _ _ = qRelEntropy ρ σ _ _` for all bulk density matrices `ρ, σ` with
   `∀ j, 0 < hσ.1.eigenvalues j`.
 - **Theorem 3.3 (`QTEQEC.noncomm_mod_splitting_klein_and_witness`):**
-  (1) Non-commuting modular Hamiltonian splitting `modEnergy ρ_A σ_A _ _ = Real.log |H_χ| + modEnergy ρ σ _ _`,
-      exact modular-entropy decomposition, Klein nonnegativity, and Klein rigidity (`qRelEntropy = 0 ↔ ρ = σ`)
-      for all bulk density matrices `ρ, σ` with `∀ j, 0 < hσ.1.eigenvalues j`.
-  (2) Explicit non-commuting 2x2 bulk witness `ρ * σ ≠ σ * ρ` with `0 < qRelEntropy ρ σ _ _` preserved
-      identically by every `HarlowHolographicCode (Fin 2) H_A H_Ac H_χ` (`[Nonempty H_χ]`).
+  (1) For any `HarlowHolographicCode H_bulk H_A H_Ac H_χ` (`[Nonempty H_χ]`) and all bulk density
+      matrices `ρ, σ` with `∀ j, 0 < hσ.1.eigenvalues j`: non-commuting modular Hamiltonian splitting
+      `modEnergy ρ_A σ_A _ _ = Real.log |H_χ| + modEnergy ρ σ _ _`, exact modular-entropy decomposition
+      (with RHS bulk `qRelEntropy ρ σ _ _`, equal to boundary `qRelEntropy ρ_A σ_A _ _` by Theorem 3.2(3)),
+      Klein nonnegativity, and Klein rigidity (`qRelEntropy = 0 ↔ ρ = σ`).
+  (2) Explicit non-commuting 2x2 bulk witness `ρ * σ ≠ σ * ρ` with `∀ j, 0 < hσ.1.eigenvalues j` and
+      `0 < qRelEntropy ρ σ _ _` preserved identically by every `HarlowHolographicCode (Fin 2) H_A H_Ac H_χ`
+      (`[Nonempty H_χ]`).
 - **Theorem 3.4 (`QTEQEC.ame43_and_qutrit_harlow_code`):**
-  Concrete non-zero-tensor Stage I `AME(4,3)` `TensorNetwork (Fin 4) (Fin 3) (fun _ => 3)` saturating
-  `vnEntropy = rtMinCutArea N {1, 2} * Real.log 2 = Real.log 9`, paired with the concrete
+  Concrete non-zero-tensor Stage I `TensorNetwork (Fin 4) (Fin 3) (fun _ => 3)` saturating the `{1, 2}`
+  cut `vnEntropy = rtMinCutArea N {1, 2} * Real.log 2 = Real.log 9` (the internal witness is the full
+  `AME(4,3)` network; the public statement certifies the `{1, 2}` cut), paired with the concrete
   `[[3,1,2]]_3` qutrit `HarlowHolographicCode (Fin 3) (Fin 3 × Fin 3) (Fin 3) (Fin 3)` realizing
-  exact Quantum RT (`+ Real.log 3`) and exact single-qutrit erasure recovery.
+  exact Quantum RT (`+ Real.log 3`) and exact erasure recovery of the complementary qutrit (`H_Ac`).
 - **Theorem 4.1 (`QTEQEC.perturbed_noncomm_jlms_gap_and_benchmarks`):**
-  (1) Exact 4-Kraus Pauli Stinespring isometry `pauliStinespring p` (`0 ≤ p ≤ 1`) realizing
+  (1) Textbook 4-Kraus Pauli Stinespring isometry `pauliStinespring p` (`0 ≤ p ≤ 1`) realizing
       `depolChannel p` on every 2x2 density matrix via `partialTraceB` and preserving `IsDensityMatrix`.
-  (2) Exact universal non-commuting JLMS defect decomposition across every `HarlowHolographicCode (Fin 2)`
-      (`r ∈ (0, 1]`, `q ∈ (0, 1)`, `p ∈ [0, 1]`): `Δ_JLMS(p) = Δ_mod(p) + Δ_nc(p)` where `Δ_mod(p)`
-      equals the commuting/diagonal defect (independent of `r`) and `Δ_nc(p) = h₂((1+(1-p)r)/2) - h₂((1+r)/2)`.
+  (2) For every `HarlowHolographicCode (Fin 2) H_A H_Ac H_χ` (`[Nonempty H_χ]`), `r ∈ (0, 1]`,
+      `q ∈ (0, 1)`, and `p ∈ [0, 1]` (with `q ≠ 1 / 2 → cohState r * diagRefState q ≠ diagRefState q * cohState r`):
+      composing pre-encoding bulk depolarizing noise `depolChannel p` with an exact Harlow code cancels
+      the holographic encoding via Theorem 3.2(3) and yields the exact Baumgratz-Cramer-Plenio coherence
+      splitting `Δ_JLMS(p) = Δ_mod(p) + Δ_nc(p)`, where `Δ_mod(p)` equals the `r → 0+` commuting limit
+      (independent of `r`) and `Δ_nc(p) = h₂((1+(1-p)r)/2) - h₂((1+r)/2)`.
   (3) Strict non-commuting separation `0 < Δ_nc(p)` for all `r ∈ (0, 1]`, `p ∈ (0, 1]`.
-  (4) Certified rational benchmarks at `r = 1, q = 3/4` proving `5 * Δ_mod < Δ_nc` at `p = 1/4, 1/2`
-      and `4 * Δ_mod < Δ_nc` at `p = 3/4, 1` (`Δ_nc(1) = Real.log 2`).
+  (4) Certified rational dominance benchmarks at `r = 1, q = 3/4` proving `5 * Δ_mod < Δ_nc` at
+      `p = 1/4, 1/2` and `4 * Δ_mod < Δ_nc` at `p = 3/4, 1` (`Δ_nc(1) = Real.log 2`).
+
+Note: `Challenge.lean` contains 5 deliberate theorem-body `sorry` placeholders (`0` in definitions);
+`Solution.lean` proves all 5 theorems with `0 sorry` and standard axioms only.
+Wider literature priority beyond the cited references is unknown and not claimed.
 -/
 
 @[expose] public section
@@ -124,9 +135,6 @@ noncomputable def rtMinCutArea {V E : Type*} [Fintype V] [DecidableEq V] [Fintyp
   sInf ((homologousCuts N L : Set (Finset V)).image
     (fun A => Real.log (rtCutBond N A : ℝ) / Real.log 2))
 
--- ============================================================================
--- PART B: STAGE II/III PART I `QTH` MATRIX QIT DEFINITIONS (VERBATIM BRIDGE)
--- ============================================================================
 
 /-- Finite-dimensional density matrix: Hermitian, positive semidefinite, unit trace. -/
 def IsDensityMatrix {n : Type*} [Fintype n] [DecidableEq n] (ρ : Matrix n n ℂ) : Prop :=
@@ -161,9 +169,6 @@ def partialTraceA {m n : Type*} [Fintype m]
     (ρ : Matrix (m × n) (m × n) ℂ) : Matrix n n ℂ :=
   Matrix.of fun j j' => ∑ i : m, ρ (i, j) (i, j')
 
--- ============================================================================
--- PART C: STAGE IV HOLOGRAPHIC QUANTUM ERROR CORRECTION DEFINITIONS
--- ============================================================================
 
 /-- Complex matrix isometry `Vᴴ * V = 1`. -/
 def IsIsometry {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
@@ -220,7 +225,7 @@ noncomputable def harlowEncode
   harlowIsometry code * ρ * (harlowIsometry code).conjTranspose
 
 -- ============================================================================
--- TARGET THEOREMS (STAGE IV: `target_13`, `target_14`, `target_15`, `target_16`)
+-- TARGET THEOREMS (Holographic QEC: `headline theorem`, `headline theorem`, `headline theorem`, `headline theorem`)
 
 /-- Binary Shannon entropy `h₂(x) = -(x log x + (1 - x) log (1 - x))` in nats. -/
 noncomputable def binaryEntropy (x : ℝ) : ℝ :=
