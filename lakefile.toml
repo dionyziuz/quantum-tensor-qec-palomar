@@ -1,4 +1,4 @@
-name = "quantum-tensor-qec"
+name = "quantum_tensor_qec"
 version = "0.1.0"
 defaultTargets = ["Challenge", "Solution"]
 
