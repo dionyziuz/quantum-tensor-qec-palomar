@@ -100,14 +100,18 @@ noncomputable def vnEntropy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ : Matrix n n ℂ) (hρ : ρ.IsHermitian) : ℝ :=
   -∑ i, hρ.eigenvalues i * Real.log (hρ.eigenvalues i)
 
-/-- Quantum relative entropy `D(ρ ‖ σ) = Tr(ρ (log ρ - log σ))` (in nats) via spectral overlaps. -/
+/-- Quantum relative entropy `D(ρ ‖ σ) = Tr(ρ (log ρ - log σ))` (in nats) via spectral overlaps
+    (uses Mathlib's totalized `Real.log 0 = 0`; agrees verbatim with Umegaki relative entropy
+    whenever `supp(ρ) ⊆ supp(σ)`, guaranteed in all theorems below by full-rank bulk `σ`). -/
 noncomputable def qRelEntropy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) : ℝ :=
   ∑ i, ∑ j, hρ.eigenvalues i *
     (‖∑ k, star (hσ.eigenvectorBasis j k) * hρ.eigenvectorBasis i k‖ ^ 2) *
     (Real.log (hρ.eigenvalues i) - Real.log (hσ.eigenvalues j))
 
-/-- Modular Hamiltonian expectation `⟨K_σ⟩_ρ = -Tr(ρ log σ)` (in nats) via spectral overlaps. -/
+/-- Modular Hamiltonian expectation `⟨K_σ⟩_ρ = -Tr(ρ log σ)` (in nats) via spectral overlaps
+    (uses Mathlib's totalized `Real.log 0 = 0`; agrees verbatim with `-Tr(ρ log σ)`
+    whenever `supp(ρ) ⊆ supp(σ)`, guaranteed in all theorems below by full-rank bulk `σ`). -/
 noncomputable def modEnergy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) : ℝ :=
   -∑ i, ∑ j, hρ.eigenvalues i *

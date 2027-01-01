@@ -21,8 +21,9 @@ project:
     vnEntropy = cutEntropy * Real.log 2, and vnEntropy <= rtMinCutArea N L * Real.log 2; plus for
     any finite-dimensional HarlowHolographicCode H_bulk H_A H_Ac H_chi ([Nonempty H_chi]) and bulk
     density matrix rho: IsIsometry (harlowIsometry code), IsDensityMatrix (harlowEncode code rho),
-    exact boundary reduction rho_A = U_A * kronMat rho (maxMixed H_chi) * U_A^H, and exact Quantum
-    Ryu-Takayanagi vnEntropy rho_A = vnEntropy rho + Real.log |H_chi|.
+    IsDensityMatrix (partialTraceB (harlowEncode code rho)), exact boundary reduction
+    rho_A = U_A * kronMat rho (maxMixed H_chi) * U_A^H, and exact Quantum Ryu-Takayanagi
+    vnEntropy rho_A = vnEntropy rho + Real.log |H_chi|.
     (Theorem 3.2) For any HarlowHolographicCode ([Nonempty H_chi]): exact constructive subregion
     operator reconstruction O_A = U_A * kronMat O 1 * U_A^H, exact erasure recovery, and exact
     non-commuting JLMS qRelEntropy rho_A sigma_A = qRelEntropy rho sigma for all bulk density
@@ -99,13 +100,14 @@ sources:
       encoding in Cotler et al. 2019), so exact JLMS (Theorem 3.2(3)) cancels the holographic encoding
       identically and reduces the split to single-qubit depolarizing data-processing plus the
       Baumgratz-Cramer-Plenio (2014) relative-entropy-of-coherence decomposition on the fixed-point
-      computational-basis diagonal P_diag(rho(r)) = I_2/2; Parts (4)-(7) establish an explicit
-      continuous parameter-range phase diagram specifically at r = 1 (global coherence dominance
+      computational-basis diagonal P_diag(rho(r)) = I_2/2 (cf. Lostaglio-Jennings-Rudolph 2015,
+      Lostaglio et al. 2015, Santos et al. 2019, Landi-Paternostro 2021); Parts (4)-(7) establish an
+      explicit continuous parameter-range phase diagram specifically at r = 1 (global coherence dominance
       Delta_coh > Delta_mod, equivalently Delta_total > 2 Delta_mod, across q in [1/4, 3/4], p in (0, 1];
-      intermediate-value critical crossover p_c in (0, 1) whenever q(1-q) < 1/16; unbounded
-      multiplicative separation at r = 1 for all p in (0, 1] and M > 0 via full-rank non-commuting
-      q in (1/2, 1); plus five certified rational benchmarks at r = 1, q = 3/4 consisting of four
-      strict dominance inequalities and the exact identity Delta_coh(1, 1) = Real.log 2).
+      intermediate-value critical crossover p_c in (0, 1) for every q in (0, 1) with q(1-q) < 1/16;
+      unbounded multiplicative separation at r = 1 for all p in (0, 1] and M > 0 via full-rank
+      non-commuting q in (1/2, 1); plus five certified rational benchmarks at r = 1, q = 3/4 consisting
+      of four strict dominance inequalities and the exact identity Delta_coh(1, 1) = Real.log 2).
       Wider literature priority beyond the cited references is unknown and not claimed.
   - title: "Quantum Tensor Entropy: Regularized Crofton Entanglement, Geometric Superadditivity, and Finite Holographic Bounds"
     authors:
@@ -120,9 +122,9 @@ sources:
       reducedDensityMatrix, reducedDensityMatrix_isHermitian, cutEntropy, TensorNetwork, tnContract,
       tnCutEdges, rtCutBond, homologousCuts, rtMinCutArea) carried forward verbatim here. Stage I's
       crofton_le_rt_mincut already established the Crofton-weighted RT min-cut bound and AME(4,3)
-      Crofton saturation (2 sqrt(2) log_2 3) using base-2 cutEntropy; Stage IV lifts the per-cut
-      bound directly into matrix IsDensityMatrix / vnEntropy (in nats) in Theorem 3.1(1) and certifies
-      all six 2-element cuts individually in Theorem 3.4(1).
+      Crofton saturation (2 sqrt(2) log_2 3) using base-2 cutEntropy; this formalization (QTEQEC)
+      lifts the per-cut bound directly into matrix IsDensityMatrix / vnEntropy (in nats) in
+      Theorem 3.1(1) and certifies all six 2-element cuts individually in Theorem 3.4(1).
   - title: "The Ryu-Takayanagi Formula from Quantum Error Correction"
     authors:
       - "Daniel Harlow"
@@ -171,7 +173,7 @@ sources:
       Theorems 3.2 and 3.4(2).
   - title: "Quantifying Coherence"
     authors:
-      - "Till Baumgratz"
+      - "Tillmann Baumgratz"
       - "Marcus Cramer"
       - "Martin B. Plenio"
     id: "https://arxiv.org/abs/1311.0275"
@@ -247,7 +249,7 @@ sources:
       - "Robert C. Myers"
     id: "https://arxiv.org/abs/1305.3182"
     type: "paper"
-    relationship: "background"
+    relationship: "independently-proves"
     note: >-
       Establishes the holographic modular-energy/entropy identity Delta <K_sigma> - Delta S = S(rho || sigma)
       formalized in finite dimensions in Theorem 3.3(1).
@@ -290,17 +292,84 @@ sources:
     note: >-
       Establishes universal approximate-JLMS / Petz recovery bounds for approximate boundary encodings,
       contrasted with Theorem 4.1's pre-encoding bulk depolarizing model.
-  - title: "Quantum error correction below the surface code threshold"
+  - title: "Description of quantum coherence in thermodynamic processes requires constraints beyond free energy"
     authors:
-      - "Rajeev Acharya"
-      - "Google Quantum AI and Collaborators"
-    id: "https://arxiv.org/abs/2408.13687"
+      - "Matteo Lostaglio"
+      - "David Jennings"
+      - "Terry Rudolph"
+    id: "https://arxiv.org/abs/1405.2188"
     type: "paper"
     relationship: "background"
     note: >-
-      Experimental reference for the physical two-qubit gate error scale (p ~ 1e-3 to 3e-3) used as
-      an order-of-magnitude numerical scale in companion Section 5 (clearly distinguished from
-      post-encoding physical gate noise).
+      Establishes thermodynamic relative-entropy splitting into diagonal free-energy and coherence
+      contributions, providing prior-art context for Theorem 4.1(2)-(3).
+  - title: "Quantum coherence, time-translation symmetry, and thermodynamics"
+    authors:
+      - "Matteo Lostaglio"
+      - "Kamil Korzekwa"
+      - "David Jennings"
+      - "Terry Rudolph"
+    id: "https://arxiv.org/abs/1410.4572"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Develops mode-operator coherence-vs-energy bounds under symmetric channels, providing prior-art
+      context for Theorem 4.1.
+  - title: "The role of quantum coherence in non-equilibrium entropy production"
+    authors:
+      - "Jader P. Santos"
+      - "Lucas C. Celeri"
+      - "Gabriel T. Landi"
+      - "Mauro Paternostro"
+    id: "https://arxiv.org/abs/1707.08946"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Decomposes quantum entropy production into population and coherence terms, providing prior-art
+      context for Theorem 4.1's coherence-vs-modular-energy split.
+  - title: "Irreversible entropy production: From classical to quantum"
+    authors:
+      - "Gabriel T. Landi"
+      - "Mauro Paternostro"
+    id: "https://arxiv.org/abs/2009.07668"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Comprehensive review of quantum relative-entropy and coherence-vs-population entropy-production
+      decompositions.
+  - title: "Code properties from holographic geometries"
+    authors:
+      - "Fernando Pastawski"
+      - "John Preskill"
+    id: "https://arxiv.org/abs/1612.00017"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Analyzes operator-algebra holographic QEC code properties and distance constraints beyond the
+      single-code qutrit witness in Theorem 3.4(2).
+  - title: "Universal recovery maps and approximate sufficiency of quantum relative entropy"
+    authors:
+      - "Marius Junge"
+      - "Renato Renner"
+      - "David Sutter"
+      - "Mark M. Wilde"
+      - "Andreas Winter"
+    id: "https://arxiv.org/abs/1509.07127"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Establishes universal rotated-Petz recovery bounds for approximate data-processing sufficiency,
+      contrasted with exact Harlow JLMS in Theorem 3.2(3).
+  - title: "Holographic Relative Entropy in Infinite-dimensional Hilbert Spaces"
+    authors:
+      - "Monica Jinwoo Kang"
+      - "David K. Kolchmeyer"
+    id: "https://arxiv.org/abs/1811.05482"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Extends holographic relative entropy and OAQEC to infinite-dimensional von Neumann algebras,
+      marking the boundary of this finite-dimensional formalization.
 
 related_formalizations:
   - id: "PALOMAR-2026-12-22-000047"
@@ -313,8 +382,8 @@ related_formalizations:
       normalizeTensor, combineIdx, reducedDensityMatrix, reducedDensityMatrix_isHermitian,
       cutEntropy, TensorNetwork, tnContract, tnCutEdges, rtCutBond, homologousCuts, rtMinCutArea)
       used in Theorems 3.1(1) and 3.4(1); Stage I proved the Crofton-weighted RT bound and AME(4,3)
-      Crofton saturation, while Stage IV proves the per-cut matrix vnEntropy bridge and all-2-cut
-      AME(4,3) saturation.
+      Crofton saturation, while this formalization (QTEQEC) proves the per-cut matrix vnEntropy
+      bridge and all-2-cut AME(4,3) saturation.
   - id: "https://github.com/TauCetiProject/TauCetiRoadmap"
     url: "https://github.com/TauCetiProject/TauCetiRoadmap"
     license: "Apache-2.0"
@@ -408,9 +477,9 @@ fidelity:
     depolarizing noise with an exact Harlow code on cohState r and diagRefState q for r in (0, 1],
     q in (0, 1), p in [0, 1] (so exact JLMS cancels the encoding identically), and proves its
     continuous parameter-range phase diagram specifically at r = 1 (global dominance on q in [1/4, 3/4],
-    p in (0, 1]; IVT critical boundary for q(1-q) < 1/16; unbounded multiplicative separation for
-    all p in (0, 1] and M > 0 with q in (1/2, 1); Parts (4)-(5) rely on the r = 1 boundary
-    singularity and fail for mixed r < 1). Infinite-dimensional Type II_1 / Type III_1 von Neumann
+    p in (0, 1]; IVT critical crossover for q in (0, 1) with q(1-q) < 1/16; unbounded multiplicative
+    separation for all p in (0, 1] and M > 0 with q in (1/2, 1); Parts (4)-(5) rely on the r = 1
+    boundary singularity and fail for mixed r < 1). Infinite-dimensional Type II_1 / Type III_1 von Neumann
     algebras, Tomita-Takesaki modular theory, continuum spacetime metrics, and hardware QEC decoders
     remain outside the scope of this work.
 
@@ -449,9 +518,11 @@ alignment:
         forall j, 0 < hsigma.1.eigenvalues j: modEnergy rho_A sigma_A = Real.log |H_chi| + modEnergy rho sigma,
         exact modular-entropy decomposition (RHS bulk qRelEntropy rho sigma, equal to boundary by Theorem 3.2(3)),
         Klein nonnegativity 0 <= qRelEntropy rho_A sigma_A, and Klein rigidity qRelEntropy rho_A sigma_A = 0 <-> rho = sigma.
-        (2) Explicit non-commuting 2x2 bulk witness rho * sigma != sigma * rho (realized by rho = |+><+|,
-        sigma = diag(1/3, 2/3) with S(rho || sigma) = (1/2) log(9/2)) with forall j, 0 < hsigma.1.eigenvalues j
-        and 0 < qRelEntropy rho sigma preserved identically by every HarlowHolographicCode (Fin 2) ([Nonempty H_chi]).
+        (2) Existential non-commuting 2x2 bulk witness rho * sigma != sigma * rho (realized internally in
+        Solution/Part1.lean by rho = |+><+|, sigma = diag(1/3, 2/3), with positivity proved via Klein
+        rigidity; informal analytical value (1/2) log(9/2) is not stated in Theorem 3.3(2)) with
+        forall j, 0 < hsigma.1.eigenvalues j and 0 < qRelEntropy rho sigma preserved identically by
+        every HarlowHolographicCode (Fin 2) ([Nonempty H_chi]).
     - source: "Theorem 3.4"
       lean: "QTEQEC.ame43_and_qutrit_harlow_code"
       module: "Challenge"
@@ -477,14 +548,16 @@ alignment:
         defect jlmsModDefect q p = (1/2) * Real.log ((q_p * (1 - q_p)) / (q * (1 - q))) (the r -> 0+ commuting
         limit, independent of coherence r), and exact Baumgratz-Cramer-Plenio coherence decomposition
         jlmsTotalDefect r q p = jlmsModDefect q p + jlmsCoherenceDefect r p.
-        (3) Strict non-commuting separation 0 < jlmsCoherenceDefect r p for all r in (0, 1], p in (0, 1].
+        (3) Strict positivity of the coherence defect 0 < jlmsCoherenceDefect r p for all r in (0, 1],
+        p in (0, 1].
         (4) At r = 1, global continuous dominance: for all q in [1/4, 3/4] and p in (0, 1],
         jlmsModDefect q p < jlmsCoherenceDefect 1 p, 2 * jlmsModDefect q p < jlmsTotalDefect 1 q p, and
         1/2 < jlmsCoherenceDefect 1 p / jlmsTotalDefect 1 q p.
-        (5) At r = 1, exact IVT critical phase-transition boundary: for all q in (0, 1) with q * (1 - q) < 1/16
-        (equivalently |2q - 1| > sqrt(3)/2), jlmsCoherenceDefect 1 1 < jlmsModDefect q 1 at maximal noise p = 1,
-        there exists low noise p_0 in (0, 1) with jlmsModDefect q p_0 < jlmsCoherenceDefect 1 p_0, and there
-        exists a critical threshold p_c in (0, 1) with jlmsCoherenceDefect 1 p_c = jlmsModDefect q p_c and
+        (5) At r = 1, IVT critical crossover on the p = 1 endpoint band q * (1 - q) < 1/16: for all
+        q in (0, 1) with q * (1 - q) < 1/16 (equivalently |2q - 1| > sqrt(3)/2), jlmsCoherenceDefect 1 1
+        < jlmsModDefect q 1 at maximal noise p = 1, there exists low noise p_0 in (0, 1) with
+        jlmsModDefect q p_0 < jlmsCoherenceDefect 1 p_0, and there exists a critical threshold p_c in (0, 1)
+        with jlmsCoherenceDefect 1 p_c = jlmsModDefect q p_c and
         jlmsCoherenceDefect 1 p_c / jlmsTotalDefect 1 q p_c = 1/2.
         (6) At r = 1, unbounded multiplicative separation: for all p in (0, 1] and M > 0, there exists full-rank
         non-commuting q in (1/2, 1) with M * jlmsModDefect q p < jlmsCoherenceDefect 1 p and
@@ -501,9 +574,10 @@ review:
     5 deliberate theorem-body sorry placeholders, 0 sorry in definitions); (b) Lean 4 kernel audit
     of Solution/Defs.lean, Solution/Part1.lean, Solution/Part2.lean, and Solution.lean (0 sorry,
     -DwarningAsError=true with 0 disabled linters across all modules, standard axioms
-    [propext, Classical.choice, Quot.sound] only); and (c) local automated LLM-assisted
-    science_checker verification passes (earlier git commit 2212183f misstated Klein 1931 DOI
-    verification, corrected to 10.1007/BF01341997 in the subsequent revision). Informal proof
+    [propext, Classical.choice, Quot.sound] only); and (c) local automated pre-submission
+    verification passes (earlier git commit 2212183f misstated Klein 1931 DOI verification,
+    corrected to 10.1007/BF01341997 in the subsequent revision, and commit 5b35e929 refers solely
+    to local automated pre-submission checks rather than official registry review). Informal proof
     outlines, literature comparisons, Table 2 floating-point values and r = 0.5 rows, and Section 5
     numerical sweeps were author-reviewed outside the Lean kernel. No independent human peer
     refereeing has occurred.

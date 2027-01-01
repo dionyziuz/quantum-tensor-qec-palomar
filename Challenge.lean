@@ -16,9 +16,10 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`
   (2) For any finite-dimensional `HarlowHolographicCode H_bulk H_A H_Ac H_χ` (`[Nonempty H_χ]`,
       formalizing the forward direction from the already-factored trivial-center / Type I factor,
       maximally entangled flat-spectrum `maxMixed H_χ` ansatz) and bulk density matrix `ρ`:
-      `IsIsometry (harlowIsometry code)`, `IsDensityMatrix (harlowEncode code ρ)`, exact boundary
-      reduction `ρ_A = code.U_A * kronMat ρ (maxMixed H_χ) * code.U_A.conjTranspose`, and exact
-      Quantum Ryu-Takayanagi `vnEntropy ρ_A _ = vnEntropy ρ _ + Real.log (Fintype.card H_χ : ℝ)`.
+      `IsIsometry (harlowIsometry code)`, `IsDensityMatrix (harlowEncode code ρ)`,
+      `IsDensityMatrix (partialTraceB (harlowEncode code ρ))`, exact boundary reduction
+      `ρ_A = code.U_A * kronMat ρ (maxMixed H_χ) * code.U_A.conjTranspose`, and exact Quantum
+      Ryu-Takayanagi `vnEntropy ρ_A _ = vnEntropy ρ _ + Real.log (Fintype.card H_χ : ℝ)`.
 - **Theorem 3.2 (`QTEQEC.harlow_recon_recovery_and_noncomm_jlms`):**
   For any `HarlowHolographicCode H_bulk H_A H_Ac H_χ` (`[Nonempty H_χ]`): exact subregion operator
   reconstruction (`O_A := code.U_A * kronMat O 1 * code.U_A.conjTranspose`), exact erasure recovery,
@@ -30,10 +31,11 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`
       `modEnergy ρ_A σ_A _ _ = Real.log |H_χ| + modEnergy ρ σ _ _`, exact modular-entropy decomposition
       (with RHS bulk `qRelEntropy ρ σ _ _`, equal to boundary `qRelEntropy ρ_A σ_A _ _` by Theorem 3.2(3)),
       Klein nonnegativity, and Klein rigidity (`qRelEntropy = 0 ↔ ρ = σ`).
-  (2) Explicit non-commuting 2x2 bulk witness `ρ * σ ≠ σ * ρ` (realized internally by `ρ = |+⟩⟨+|`,
-      `σ = diag(1/3, 2/3)` with `qRelEntropy = (1/2) log (9/2)`) with `∀ j, 0 < hσ.1.eigenvalues j` and
-      `0 < qRelEntropy ρ σ _ _` preserved identically by every `HarlowHolographicCode (Fin 2) H_A H_Ac H_χ`
-      (`[Nonempty H_χ]`).
+  (2) Existential non-commuting 2×2 bulk witness (`∃ ρ σ, ... ∧ ρ * σ ≠ σ * ρ ∧ 0 < qRelEntropy ρ σ`,
+      realized internally in `Solution/Part1.lean` by `ρ = |+⟩⟨+|`, `σ = diag(1/3, 2/3)`, with strict
+      positivity proved via Klein rigidity; informal analytical value `(1/2) log(9/2)` outside Lean)
+      with `∀ j, 0 < hσ.1.eigenvalues j` and `0 < qRelEntropy ρ σ _ _` preserved identically by every
+      `HarlowHolographicCode (Fin 2) H_A H_Ac H_χ` (`[Nonempty H_χ]`).
 - **Theorem 3.4 (`QTEQEC.ame43_and_qutrit_harlow_code`):**
   (1) Concrete non-zero-tensor Stage I `TensorNetwork (Fin 4) (Fin 3) (fun _ => 3)` (genuine `AME(4,3)`
       witness) certifying that **every** 2-element boundary bipartition `L : Finset (Fin 4)` with
@@ -52,15 +54,16 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`
       splitting `jlmsTotalDefect r q p = jlmsModDefect q p + jlmsCoherenceDefect r p`, where `jlmsModDefect q p`
       equals the `r → 0+` commuting limit (independent of `r`) and
       `jlmsCoherenceDefect r p = h₂((1+(1-p)r)/2) - h₂((1+r)/2)`.
-  (3) Strict non-commuting separation `0 < jlmsCoherenceDefect r p` for all `r ∈ (0, 1]`, `p ∈ (0, 1]`.
+  (3) Strict positivity of the coherence defect `0 < jlmsCoherenceDefect r p` for all `r ∈ (0, 1]`,
+      `p ∈ (0, 1]`.
   (4) Global continuous parameter-range dominance **at `r = 1`** (`cohState 1 = |+⟩⟨+|`): for ALL
       `q ∈ [1/4, 3/4]` and ALL `p ∈ (0, 1]`, `jlmsModDefect q p < jlmsCoherenceDefect 1 p`,
       `2 * jlmsModDefect q p < jlmsTotalDefect 1 q p`, and
       `1/2 < jlmsCoherenceDefect 1 p / jlmsTotalDefect 1 q p`.
-  (5) Exact IVT critical phase-transition boundary **at `r = 1`**: for ALL `q ∈ (0, 1)` with
-      `q * (1 - q) < 1 / 16` (equivalently `|2q - 1| > √3 / 2`), modular loss strictly exceeds coherence
-      loss at maximal noise `p = 1` (`jlmsCoherenceDefect 1 1 < jlmsModDefect q 1`), coherence loss
-      strictly exceeds modular loss at sufficiently small noise `∃ p₀ ∈ (0, 1)`
+  (5) IVT critical crossover on the `p = 1` endpoint band `q * (1 - q) < 1 / 16` **at `r = 1`**: for ALL
+      `q ∈ (0, 1)` with `q * (1 - q) < 1 / 16` (equivalently `|2q - 1| > √3 / 2`), modular loss strictly
+      exceeds coherence loss at maximal noise `p = 1` (`jlmsCoherenceDefect 1 1 < jlmsModDefect q 1`),
+      coherence loss strictly exceeds modular loss at sufficiently small noise `∃ p₀ ∈ (0, 1)`
       (`jlmsModDefect q p₀ < jlmsCoherenceDefect 1 p₀`), and there exists a critical noise threshold
       `p_c ∈ (0, 1)` where `jlmsCoherenceDefect 1 p_c = jlmsModDefect q p_c` and
       `jlmsCoherenceDefect 1 p_c / jlmsTotalDefect 1 q p_c = 1 / 2`.
@@ -87,9 +90,10 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`
   Hung–Myers (2013, arXiv:1305.3182), Almheiri–Dong–Harlow (2015, arXiv:1411.7041), Pastawski–
   Yoshida–Harlow–Preskill (2015, arXiv:1503.06237), Jafferis–Lewkowycz–Maldacena–Suh (2016,
   arXiv:1512.06431), Dong–Harlow–Wall (2016, arXiv:1601.05416), Hayden et al. (2016,
-  arXiv:1601.01694), and Harlow (2017, arXiv:1607.03901). Note that `TensorNetwork` and
-  `HarlowHolographicCode` are formalized side by side without a formal Lean functor converting
-  one structure into the other.
+  arXiv:1601.01694), Harlow (2017, arXiv:1607.03901), Pastawski–Preskill (2017, arXiv:1612.00017),
+  Junge et al. (2018, arXiv:1509.07127), and Kang–Kolchmeyer (2023, arXiv:1811.05482). Note that
+  `TensorNetwork` and `HarlowHolographicCode` are formalized side by side without a formal Lean
+  functor converting one structure into the other.
 - **Stage I reuse:** 13 `TensorNetwork` / `cutEntropy` declarations are carried forward verbatim
   from Stage I `quantum-tensor-entropy-palomar` (`PALOMAR-2026-12-22-000047`, commit
   `de163f2593325ae6d62fc316086f943b9d69679f`, MIT License).
@@ -97,7 +101,9 @@ Standalone Lean 4 + Mathlib formalization of 5 theorems under `namespace QTEQEC`
   Parts (2)–(3) compose pre-encoding bulk depolarizing noise with an exact Harlow code (distinct
   from approximate boundary encoding in Cotler et al. 2019, arXiv:1704.05839), so exact JLMS
   cancels the holographic encoding identically and reduces the splitting to single-qubit
-  depolarizing data-processing plus Baumgratz–Cramer–Plenio (2014, arXiv:1311.0275) coherence;
+  depolarizing data-processing plus Baumgratz–Cramer–Plenio (2014, arXiv:1311.0275) coherence
+  (cf. Lostaglio–Jennings–Rudolph 2015, arXiv:1405.2188; Lostaglio et al. 2015, arXiv:1410.4572;
+  Santos et al. 2019, arXiv:1707.08946; Landi–Paternostro 2021, arXiv:2009.07668);
   Parts (4)–(7) establish the explicit continuous parameter-range phase diagram and certified
   rational benchmarks specifically **at `r = 1`** (Parts (4)–(5) fail for mixed `r < 1`).
 - **Out of scope:** Infinite-dimensional Type II_1 / III_1 von Neumann algebras, Tomita–Takesaki
@@ -199,14 +205,18 @@ noncomputable def vnEntropy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ : Matrix n n ℂ) (hρ : ρ.IsHermitian) : ℝ :=
   -∑ i, hρ.eigenvalues i * Real.log (hρ.eigenvalues i)
 
-/-- Quantum relative entropy `D(ρ ‖ σ) = Tr(ρ (log ρ - log σ))` (in nats) via spectral overlaps. -/
+/-- Quantum relative entropy `D(ρ ‖ σ) = Tr(ρ (log ρ - log σ))` (in nats) via spectral overlaps
+    (uses Mathlib's totalized `Real.log 0 = 0`; agrees verbatim with Umegaki relative entropy
+    whenever `supp(ρ) ⊆ supp(σ)`, guaranteed in all theorems below by full-rank bulk `σ`). -/
 noncomputable def qRelEntropy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) : ℝ :=
   ∑ i, ∑ j, hρ.eigenvalues i *
     (‖∑ k, star (hσ.eigenvectorBasis j k) * hρ.eigenvectorBasis i k‖ ^ 2) *
     (Real.log (hρ.eigenvalues i) - Real.log (hσ.eigenvalues j))
 
-/-- Modular Hamiltonian expectation `⟨K_σ⟩_ρ = -Tr(ρ log σ)` (in nats) via spectral overlaps. -/
+/-- Modular Hamiltonian expectation `⟨K_σ⟩_ρ = -Tr(ρ log σ)` (in nats) via spectral overlaps
+    (uses Mathlib's totalized `Real.log 0 = 0`; agrees verbatim with `-Tr(ρ log σ)`
+    whenever `supp(ρ) ⊆ supp(σ)`, guaranteed in all theorems below by full-rank bulk `σ`). -/
 noncomputable def modEnergy {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) : ℝ :=
   -∑ i, ∑ j, hρ.eigenvalues i *
@@ -446,7 +456,7 @@ theorem ame43_and_qutrit_harlow_code :
             partialTraceB (harlowEncode code ρ) * code.U_A) = ρ)) := by
   sorry
 
-/-- **Theorem 4.1 (Pre-Encoding Depolarizing JLMS Phase Diagram: Global Dominance, IVT Critical Boundary & Unbounded Separation at `r = 1`)** -/
+/-- **Theorem 4.1 (Pre-Encoding Depolarizing JLMS Phase Diagram: Global Dominance, IVT Critical Crossover & Unbounded Separation at `r = 1`)** -/
 theorem pre_encoding_depol_jlms_phase_diagram :
     (∀ (p : ℝ), 0 ≤ p → p ≤ 1 →
         IsIsometry (pauliStinespring p) ∧
