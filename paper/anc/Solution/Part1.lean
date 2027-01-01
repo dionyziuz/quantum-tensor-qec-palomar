@@ -2,13 +2,6 @@ module
 
 public import Solution.Defs
 
-set_option linter.unusedVariables false
-set_option linter.deprecated false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
-set_option linter.unnecessarySeqFocus false
-set_option linter.unreachableTactic false
-
 @[expose] public section
 
 namespace QTEQEC
@@ -47,7 +40,7 @@ private lemma h1_007_sum_card_inv {χ : Type*} [Fintype χ] [Nonempty χ] :
     ∑ _c : χ, (Fintype.card χ : ℂ)⁻¹ = 1 := by
   rw [Finset.sum_const, nsmul_eq_mul]
   field_simp
-  <;> simp [Fintype.card_ne_zero]
+  simp
 
 private lemma h1_008_iso_conj_isHermitian {m n : Type*} [Fintype m] [Fintype n]
     (U : Matrix m n ℂ) (ρ : Matrix n n ℂ) (hρ : Matrix.conjTranspose ρ = ρ) :
@@ -311,7 +304,9 @@ private lemma h1_022_kronMat_maxMixed_eq_smul_one
     intro i j
     simp only [h1_020_kronMat_apply, h1_021_maxMixed_apply, Matrix.one_apply,
       Matrix.smul_apply, smul_eq_mul]
-    by_cases h : i.2 = j.2 <;> simp [h] <;> ring
+    by_cases h : i.2 = j.2
+    · simp [h]; ring
+    · simp [h]
   exact Matrix.ext h1
 
 private lemma h1_023_trace_kronMat_one
@@ -341,7 +336,7 @@ private lemma h1_024_maxMixed_trace
   exact h1_007_sum_card_inv
 
 private lemma h1_025_re_star_mul_self (z : ℂ) : (star z * z).re = z.re * z.re + z.im * z.im := by
-    simp [Complex.ext_iff, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    simp [Complex.mul_re, Complex.conj_re, Complex.conj_im]
 
 private lemma h1_026_ptB_kronMat {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
@@ -1926,12 +1921,6 @@ private lemma h1_104_ame43_contract (x : (s : Fin 4) → Fin 3) :
       exact ite_eq_right (Ne.symm he)
   · intro h; exact absurd (Finset.mem_univ α₀) h
 
-private lemma h1_105_ame43_nonzero : tnContract h1_103_ame43_tn ≠ 0 := by
-  intro h
-  have h0 := congr_fun h (fun _ => 0)
-  rw [h1_104_ame43_contract] at h0
-  simp at h0
-
 private lemma h1_106_ame43_normSq : tensorNormSq (tnContract h1_103_ame43_tn) = 1 := by
   unfold tensorNormSq
   simp_rw [h1_104_ame43_contract]
@@ -1970,101 +1959,116 @@ private lemma h1_106_ame43_normSq : tensorNormSq (tnContract h1_103_ame43_tn) = 
   rw [hcard]
   norm_num
 
-private lemma h1_107_fin3_ident (a b : Fin 3) :
-    b = b - a + a ∧ b + a = b - a + 2 * a := by
-  revert a b
+private def h1_107_ame43_codeword (u v : Fin 3) : Fin 4 → Fin 3
+  | ⟨0, _⟩ => u
+  | ⟨1, _⟩ => v
+  | ⟨2, _⟩ => u + v
+  | ⟨3, _⟩ => u + 2 * v
+
+private lemma h1_108_ame43_mds (L : Finset (Fin 4)) (hL : L.card = 2) (u₁ v₁ u₂ v₂ : Fin 3) :
+    ((∀ s ∈ L, h1_107_ame43_codeword u₁ v₁ s = h1_107_ame43_codeword u₂ v₂ s) →
+      u₁ = u₂ ∧ v₁ = v₂) ∧
+    ((∀ s ∉ L, h1_107_ame43_codeword u₁ v₁ s = h1_107_ame43_codeword u₂ v₂ s) →
+      u₁ = u₂ ∧ v₁ = v₂) := by
+  revert L hL u₁ v₁ u₂ v₂
   decide
 
-private lemma h1_108_fin3_cancel (a₁ a₂ b₁ b₂ : Fin 3)
-    (h1 : b₂ = b₁ - a₁ + a₂) (h2 : b₁ + a₁ = b₁ - a₁ + 2 * a₂) :
-    a₁ = a₂ ∧ b₁ = b₂ := by
-  revert a₁ a₂ b₁ b₂
-  decide
+private lemma h1_109_ame43_eq_codeword {x : Fin 4 → Fin 3}
+    (hx : x 2 = x 0 + x 1 ∧ x 3 = x 0 + 2 * x 1) :
+    x = h1_107_ame43_codeword (x 0) (x 1) := by
+  funext s
+  fin_cases s
+  · rfl
+  · rfl
+  · exact hx.1
+  · exact hx.2
 
-private lemma h1_109_fin3_solve (a b c d : Fin 3)
-    (h1 : b = c + a) (h2 : d = c + 2 * a) :
-    c = b - a ∧ d = b + a := by
-  revert a b c d
-  decide
-
-private lemma h1_110_ame43_rdm_eq_maxMixed :
-    reducedDensityMatrix (tnContract h1_103_ame43_tn) ({1, 2} : Finset (Fin 4)) =
-      maxMixed ((s : ↥({1, 2} : Finset (Fin 4))) → Fin 3) := by
-  have hcard : Fintype.card ((s : ↥({1, 2} : Finset (Fin 4))) → Fin 3) = 9 := by
-    decide
+private lemma h1_110_ame43_rdm_eq_maxMixed (L : Finset (Fin 4)) (hL : L.card = 2) :
+    reducedDensityMatrix (tnContract h1_103_ame43_tn) L =
+      maxMixed ((s : ↥L) → Fin 3) := by
+  have hcard : Fintype.card ((s : ↥L) → Fin 3) = 9 := by
+    simp [Fintype.card_pi, hL]
+  have hsurj : Function.Surjective
+      (fun p : Fin 3 × Fin 3 => (fun s : ↥L => h1_107_ame43_codeword p.1 p.2 s.1)) := by
+    refine ((Fintype.bijective_iff_injective_and_card _).mpr ⟨?_, by simp [hcard]⟩).2
+    intro p₁ p₂ hp
+    have hagree : ∀ s ∈ L, h1_107_ame43_codeword p₁.1 p₁.2 s =
+        h1_107_ame43_codeword p₂.1 p₂.2 s :=
+      fun s hs => congr_fun hp ⟨s, hs⟩
+    have ⟨h1, h2⟩ := (h1_108_ame43_mds L hL p₁.1 p₁.2 p₂.1 p₂.2).1 hagree
+    exact Prod.ext h1 h2
   ext a₁ a₂
   rw [h1_021_maxMixed_apply, hcard]
   unfold reducedDensityMatrix normalizeTensor
   rw [h1_106_ame43_normSq]
   simp only [Real.sqrt_one, Complex.ofReal_one, div_one]
   simp_rw [h1_104_ame43_contract]
-  have h1L : (1 : Fin 4) ∈ ({1, 2} : Finset (Fin 4)) := by decide
-  have h2L : (2 : Fin 4) ∈ ({1, 2} : Finset (Fin 4)) := by decide
-  have h0L : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4)) := by decide
-  have h3L : (3 : Fin 4) ∉ ({1, 2} : Finset (Fin 4)) := by decide
-  let b₀ : {s : Fin 4 // s ∉ ({1, 2} : Finset (Fin 4))} → Fin 3 := fun s =>
-    if s.1 = 0 then a₁ ⟨2, h2L⟩ - a₁ ⟨1, h1L⟩ else a₁ ⟨2, h2L⟩ + a₁ ⟨1, h1L⟩
-  have hcomb : ∀ (a : (s : ↥({1, 2} : Finset (Fin 4))) → Fin 3)
-      (b : {s : Fin 4 // s ∉ ({1, 2} : Finset (Fin 4))} → Fin 3),
-      combineIdx (dim := fun _ => 3) ({1, 2} : Finset (Fin 4)) a b 0 = b ⟨0, h0L⟩ ∧
-      combineIdx (dim := fun _ => 3) ({1, 2} : Finset (Fin 4)) a b 1 = a ⟨1, h1L⟩ ∧
-      combineIdx (dim := fun _ => 3) ({1, 2} : Finset (Fin 4)) a b 2 = a ⟨2, h2L⟩ ∧
-      combineIdx (dim := fun _ => 3) ({1, 2} : Finset (Fin 4)) a b 3 = b ⟨3, h3L⟩ := by
-    intro a b
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · simp [combineIdx, h0L]
-    · simp [combineIdx, h1L]
-    · simp [combineIdx, h2L]
-    · simp [combineIdx, h3L]
+  obtain ⟨⟨u₁, v₁⟩, hp₁⟩ := hsurj a₁
+  let b₀ : {s : Fin 4 // s ∉ L} → Fin 3 := fun s => h1_107_ame43_codeword u₁ v₁ s.1
+  have hcomb₁ : combineIdx (dim := fun _ => 3) L a₁ b₀ = h1_107_ame43_codeword u₁ v₁ := by
+    funext s
+    by_cases hs : s ∈ L
+    · simp only [combineIdx, hs, dite_true]
+      exact (congr_fun hp₁ ⟨s, hs⟩).symm
+    · simp only [combineIdx, hs, dite_false, b₀]
+  have hsat₁ : h1_107_ame43_codeword u₁ v₁ 2 =
+      h1_107_ame43_codeword u₁ v₁ 0 + h1_107_ame43_codeword u₁ v₁ 1 ∧
+      h1_107_ame43_codeword u₁ v₁ 3 =
+      h1_107_ame43_codeword u₁ v₁ 0 + 2 * h1_107_ame43_codeword u₁ v₁ 1 := ⟨rfl, rfl⟩
   rw [Finset.sum_eq_single b₀]
-  · have hc1 := hcomb a₁ b₀
-    have hc2 := hcomb a₂ b₀
-    rw [hc1.1, hc1.2.1, hc1.2.2.1, hc1.2.2.2, hc2.1, hc2.2.1, hc2.2.2.1, hc2.2.2.2]
-    have hb0 : b₀ ⟨0, h0L⟩ = a₁ ⟨2, h2L⟩ - a₁ ⟨1, h1L⟩ := by simp [b₀]
-    have hb3 : b₀ ⟨3, h3L⟩ = a₁ ⟨2, h2L⟩ + a₁ ⟨1, h1L⟩ := by simp [b₀]
-    rw [hb0, hb3]
-    have hsat1 := h1_107_fin3_ident (a₁ ⟨1, h1L⟩) (a₁ ⟨2, h2L⟩)
-    rw [ite_eq_left hsat1]
-    have hiff : (a₂ ⟨2, h2L⟩ = a₁ ⟨2, h2L⟩ - a₁ ⟨1, h1L⟩ + a₂ ⟨1, h1L⟩ ∧
-        a₁ ⟨2, h2L⟩ + a₁ ⟨1, h1L⟩ = a₁ ⟨2, h2L⟩ - a₁ ⟨1, h1L⟩ + 2 * a₂ ⟨1, h1L⟩) ↔ a₁ = a₂ := by
+  · rw [hcomb₁, ite_eq_left hsat₁]
+    have hiff : (combineIdx (dim := fun _ => 3) L a₂ b₀ 2 =
+          combineIdx (dim := fun _ => 3) L a₂ b₀ 0 + combineIdx (dim := fun _ => 3) L a₂ b₀ 1 ∧
+        combineIdx (dim := fun _ => 3) L a₂ b₀ 3 =
+          combineIdx (dim := fun _ => 3) L a₂ b₀ 0 + 2 * combineIdx (dim := fun _ => 3) L a₂ b₀ 1) ↔
+        a₁ = a₂ := by
       constructor
-      · rintro ⟨heq1, heq2⟩
-        have ⟨h1eq, h2eq⟩ := h1_108_fin3_cancel (a₁ ⟨1, h1L⟩) (a₂ ⟨1, h1L⟩) (a₁ ⟨2, h2L⟩) (a₂ ⟨2, h2L⟩) heq1 heq2
+      · intro hsat₂
+        set x₂ := combineIdx (dim := fun _ => 3) L a₂ b₀
+        have hx₂ : x₂ = h1_107_ame43_codeword (x₂ 0) (x₂ 1) := h1_109_ame43_eq_codeword hsat₂
+        have hagree : ∀ s ∉ L, h1_107_ame43_codeword (x₂ 0) (x₂ 1) s =
+            h1_107_ame43_codeword u₁ v₁ s := by
+          intro s hs
+          rw [← hx₂]
+          simp only [x₂, combineIdx, hs, dite_false, b₀]
+        have ⟨hu, hv⟩ := (h1_108_ame43_mds L hL (x₂ 0) (x₂ 1) u₁ v₁).2 hagree
         funext s
-        rcases s with ⟨s, hs⟩
-        have hs' : s = 1 ∨ s = 2 := by simpa using hs
-        rcases hs' with rfl | rfl
-        · exact h1eq
-        · exact h2eq
+        have h1 : a₁ s = h1_107_ame43_codeword u₁ v₁ s.1 := (congr_fun hp₁ s).symm
+        have h2 : a₂ s = x₂ s.1 := by simp only [x₂, combineIdx, s.2, dite_true]
+        rw [h1, h2, hx₂, hu, hv]
       · rintro rfl
-        exact hsat1
+        rw [hcomb₁]
+        exact hsat₁
     by_cases h : a₁ = a₂
     · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
       norm_num
     · rw [ite_eq_right (fun h' => h (hiff.mp h')), ite_eq_right h, star_zero, mul_zero]
   · intro b _ hb
-    have hc1 := hcomb a₁ b
-    rw [hc1.1, hc1.2.1, hc1.2.2.1, hc1.2.2.2]
-    have hnot : ¬ (a₁ ⟨2, h2L⟩ = b ⟨0, h0L⟩ + a₁ ⟨1, h1L⟩ ∧
-        b ⟨3, h3L⟩ = b ⟨0, h0L⟩ + 2 * a₁ ⟨1, h1L⟩) := by
-      rintro ⟨he1, he2⟩
-      have ⟨hs0, hs3⟩ := h1_109_fin3_solve (a₁ ⟨1, h1L⟩) (a₁ ⟨2, h2L⟩) (b ⟨0, h0L⟩) (b ⟨3, h3L⟩) he1 he2
+    have hnot : ¬ (combineIdx (dim := fun _ => 3) L a₁ b 2 =
+          combineIdx (dim := fun _ => 3) L a₁ b 0 + combineIdx (dim := fun _ => 3) L a₁ b 1 ∧
+        combineIdx (dim := fun _ => 3) L a₁ b 3 =
+          combineIdx (dim := fun _ => 3) L a₁ b 0 + 2 * combineIdx (dim := fun _ => 3) L a₁ b 1) := by
+      intro hsat
+      set x := combineIdx (dim := fun _ => 3) L a₁ b
+      have hx : x = h1_107_ame43_codeword (x 0) (x 1) := h1_109_ame43_eq_codeword hsat
+      have hagree : ∀ s ∈ L, h1_107_ame43_codeword (x 0) (x 1) s =
+          h1_107_ame43_codeword u₁ v₁ s := by
+        intro s hs
+        rw [← hx]
+        have hxs : x s = a₁ ⟨s, hs⟩ := by simp only [x, combineIdx, hs, dite_true]
+        rw [hxs]
+        exact (congr_fun hp₁ ⟨s, hs⟩).symm
+      have ⟨hu, hv⟩ := (h1_108_ame43_mds L hL (x 0) (x 1) u₁ v₁).1 hagree
       apply hb
       funext s
-      rcases s with ⟨s, hs⟩
-      fin_cases s
-      · simp only [b₀]
-        exact hs0
-      · exact absurd h1L hs
-      · exact absurd h2L hs
-      · simp only [b₀]
-        exact hs3
+      have hbs : b s = x s.1 := by simp only [x, combineIdx, s.2, dite_false]
+      rw [hbs, hx, hu, hv]
     rw [ite_eq_right hnot, zero_mul]
   · intro h; exact absurd (Finset.mem_univ b₀) h
 
-private lemma h1_111_ame43_rtMinCutArea :
-    rtMinCutArea h1_103_ame43_tn ({1, 2} : Finset (Fin 4)) * Real.log 2 = Real.log 9 := by
-  have hhom : homologousCuts h1_103_ame43_tn ({1, 2} : Finset (Fin 4)) = {{1, 2}} := by
+private lemma h1_111_ame43_rtMinCutArea (L : Finset (Fin 4)) (hL : L.card = 2) :
+    rtMinCutArea h1_103_ame43_tn L * Real.log 2 = Real.log 9 := by
+  have hhom : homologousCuts h1_103_ame43_tn L = {L} := by
     ext C
     simp only [homologousCuts, Finset.mem_filter, Finset.mem_univ, true_and,
       Finset.mem_singleton]
@@ -2074,13 +2078,9 @@ private lemma h1_111_ame43_rtMinCutArea :
       exact h a
     · rintro rfl a
       rfl
-  have hcut : tnCutEdges h1_103_ame43_tn ({1, 2} : Finset (Fin 4)) = {0, 1} := by
-    ext e
-    fin_cases e <;> simp [tnCutEdges, h1_103_ame43_tn]
-  have hbond : rtCutBond h1_103_ame43_tn ({1, 2} : Finset (Fin 4)) = 9 := by
-    unfold rtCutBond
-    rw [hcut, Finset.prod_pair (by decide : (0 : Fin 3) ≠ 1)]
-    rfl
+  have hbond : rtCutBond h1_103_ame43_tn L = 9 := by
+    revert L hL
+    decide
   unfold rtMinCutArea
   rw [hhom, Finset.coe_singleton, Set.image_singleton, csInf_singleton, hbond]
   push_cast
@@ -2088,21 +2088,19 @@ private lemma h1_111_ame43_rtMinCutArea :
 
 private lemma h1_112_c1_t16_ame43_tn :
     Function.Injective h1_103_ame43_tn.bdry ∧
-    tnContract h1_103_ame43_tn ≠ 0 ∧
-    IsDensityMatrix (reducedDensityMatrix (tnContract h1_103_ame43_tn) ({1, 2} : Finset (Fin 4))) ∧
-    vnEntropy (reducedDensityMatrix (tnContract h1_103_ame43_tn) ({1, 2} : Finset (Fin 4)))
-      (h1_003_rdm_isHermitian _ _) = Real.log 9 ∧
-    rtMinCutArea h1_103_ame43_tn ({1, 2} : Finset (Fin 4)) * Real.log 2 = Real.log 9 := by
-  refine ⟨Function.injective_id, h1_105_ame43_nonzero, ?_, ?_, h1_111_ame43_rtMinCutArea⟩
-  · rw [h1_110_ame43_rdm_eq_maxMixed]
-    exact h1_102_maxMixed_isDensityMatrix
-  · have hH : (maxMixed ((s : ↥({1, 2} : Finset (Fin 4))) → Fin 3)).IsHermitian :=
-      h1_102_maxMixed_isDensityMatrix.1
-    rw [h1_017_vnEntropy_congr h1_110_ame43_rdm_eq_maxMixed (h1_003_rdm_isHermitian _ _) hH,
-        h1_101_vnEntropy_maxMixed hH]
-    have hcard : Fintype.card ((s : ↥({1, 2} : Finset (Fin 4))) → Fin 3) = 9 := by decide
-    rw [hcard]
-    norm_num
+    ∀ L : Finset (Fin 4), L.card = 2 →
+      vnEntropy (reducedDensityMatrix (tnContract h1_103_ame43_tn) L)
+        (h1_003_rdm_isHermitian _ _) = Real.log 9 ∧
+      rtMinCutArea h1_103_ame43_tn L * Real.log 2 = Real.log 9 := by
+  refine ⟨Function.injective_id, fun L hL => ⟨?_, h1_111_ame43_rtMinCutArea L hL⟩⟩
+  have hH : (maxMixed ((s : ↥L) → Fin 3)).IsHermitian :=
+    h1_102_maxMixed_isDensityMatrix.1
+  rw [h1_017_vnEntropy_congr (h1_110_ame43_rdm_eq_maxMixed L hL) (h1_003_rdm_isHermitian _ _) hH,
+      h1_101_vnEntropy_maxMixed hH]
+  have hcard : Fintype.card ((s : ↥L) → Fin 3) = 9 := by
+    simp [Fintype.card_pi, hL]
+  rw [hcard]
+  norm_num
 
 private lemma h1_113_tensorNormSq_pos {n : ℕ} {dim : Fin n → ℕ}
     (T : Tensor n dim) (hT : T ≠ 0) :
@@ -2696,10 +2694,11 @@ theorem qteqec_thm_1_4 :
     (∃ N : TensorNetwork (Fin 4) (Fin 3) (fun _ => 3),
         Function.Injective N.bdry ∧
           tensorNormSq (tnContract N) ≠ 0 ∧
-            rtMinCutArea N {1, 2} = Real.log 9 / Real.log 2 ∧
-              vnEntropy (reducedDensityMatrix (tnContract N) {1, 2})
-                (reducedDensityMatrix_isHermitian (tnContract N) {1, 2}) =
-                rtMinCutArea N {1, 2} * Real.log 2) ∧
+            ∀ L : Finset (Fin 4), L.card = 2 →
+              rtMinCutArea N L = Real.log 9 / Real.log 2 ∧
+              vnEntropy (reducedDensityMatrix (tnContract N) L)
+                (reducedDensityMatrix_isHermitian (tnContract N) L) =
+                rtMinCutArea N L * Real.log 2) ∧
       ∃ code : HarlowHolographicCode (Fin 3) (Fin 3 × Fin 3) (Fin 3) (Fin 3),
         (∀ (a₁ a₂ a₃ b : Fin 3),
             harlowIsometry code ((a₁, a₂), a₃) b =
@@ -2711,11 +2710,12 @@ theorem qteqec_thm_1_4 :
                 partialTraceB (code.U_A.conjTranspose *
                   partialTraceB (harlowEncode code ρ) * code.U_A) = ρ := by
   refine ⟨?_, ?_⟩
-  · rcases h1_112_c1_t16_ame43_tn with ⟨hinj, _hnz, _hdm, hvn, hrt⟩
-    refine ⟨h1_103_ame43_tn, hinj, ?_, ?_, ?_⟩
+  · rcases h1_112_c1_t16_ame43_tn with ⟨hinj, hall⟩
+    refine ⟨h1_103_ame43_tn, hinj, ?_, fun L hL => ?_⟩
     · rw [h1_106_ame43_normSq]; norm_num
-    · exact (eq_div_iff h1_001_log_two_ne_zero).2 hrt
-    · rw [hrt, h1_017_vnEntropy_congr rfl _ (h1_003_rdm_isHermitian _ _), hvn]
+    · rcases hall L hL with ⟨hvn, hrt⟩
+      refine ⟨(eq_div_iff h1_001_log_two_ne_zero).2 hrt, ?_⟩
+      rw [hrt, h1_017_vnEntropy_congr rfl _ (h1_003_rdm_isHermitian _ _), hvn]
   · refine ⟨h1_122_qutritCode, h1_123_qutritCode_isometry, ?_⟩
     intro ρ hρ
     have hρA : IsDensityMatrix (partialTraceB (harlowEncode h1_122_qutritCode ρ)) :=

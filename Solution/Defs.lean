@@ -8,6 +8,14 @@ namespace QTEQEC
 
 open scoped BigOperators ComplexOrder Matrix
 
+/-!
+The 13 tensor-network declarations below (`Tensor`, `tensorNormSq`, `normalizeTensor`,
+`combineIdx`, `reducedDensityMatrix`, `reducedDensityMatrix_isHermitian`, `cutEntropy`,
+`TensorNetwork`, `tnContract`, `tnCutEdges`, `rtCutBond`, `homologousCuts`, `rtMinCutArea`)
+are carried forward verbatim from Stage I `quantum-tensor-entropy-palomar`
+(`PALOMAR-2026-12-22-000047`, commit `de163f2593325ae6d62fc316086f943b9d69679f`, MIT License).
+-/
+
 abbrev Tensor (n : ℕ) (dim : Fin n → ℕ) := (∀ s, Fin (dim s)) → ℂ
 
 noncomputable def tensorNormSq {n : ℕ} {dim : Fin n → ℕ} (T : Tensor n dim) : ℝ :=
@@ -111,11 +119,6 @@ def partialTraceB {m n : Type*} [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) : Matrix m m ℂ :=
   Matrix.of fun i i' => ∑ j : n, ρ (i, j) (i', j)
 
-/-- Partial trace over subsystem `A` (`m`), returning the reduced density matrix on `B` (`n`). -/
-def partialTraceA {m n : Type*} [Fintype m]
-    (ρ : Matrix (m × n) (m × n) ℂ) : Matrix n n ℂ :=
-  Matrix.of fun j j' => ∑ i : m, ρ (i, j) (i, j')
-
 
 /-- Complex matrix isometry `Vᴴ * V = 1`. -/
 def IsIsometry {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
@@ -172,7 +175,8 @@ noncomputable def harlowEncode
   harlowIsometry code * ρ * (harlowIsometry code).conjTranspose
 
 -- ============================================================================
--- TARGET THEOREMS (Holographic QEC: `headline theorem`, `headline theorem`, `headline theorem`, `headline theorem`)
+-- Pre-Encoding Depolarizing Channel & Non-Commuting JLMS Defect Definitions
+-- ============================================================================
 
 /-- Binary Shannon entropy `h₂(x) = -(x log x + (1 - x) log (1 - x))` in nats. -/
 noncomputable def binaryEntropy (x : ℝ) : ℝ :=
@@ -204,7 +208,19 @@ noncomputable def diagRefState (q : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(q : ℂ), 0;
      0, ((1 - q : ℝ) : ℂ)]
 
--- =============================================================================
--- Target 17: Perturbed Non-Commuting JLMS Gap Theorem & Certified Table
+/-- Modular-energy defect `Δ_mod(q, p) = (1/2) log((q_p (1 - q_p)) / (q (1 - q)))`
+    for `q_p = (1 - p) q + p / 2` (independent of coherence `r`). -/
+noncomputable def jlmsModDefect (q p : ℝ) : ℝ :=
+  let q_p : ℝ := (1 - p) * q + p / 2
+  (1 / 2 : ℝ) * Real.log ((q_p * (1 - q_p)) / (q * (1 - q)))
+
+/-- Non-commuting coherence defect `Δ_coh(r, p) = h₂((1 + (1 - p) r) / 2) - h₂((1 + r) / 2)`. -/
+noncomputable def jlmsCoherenceDefect (r p : ℝ) : ℝ :=
+  binaryEntropy ((1 + (1 - p) * r) / 2) - binaryEntropy ((1 + r) / 2)
+
+/-- Total pre-encoding depolarizing JLMS relative-entropy defect
+    `Δ_total(r, q, p) = Δ_mod(q, p) + Δ_coh(r, p)`. -/
+noncomputable def jlmsTotalDefect (r q p : ℝ) : ℝ :=
+  jlmsModDefect q p + jlmsCoherenceDefect r p
 
 end QTEQEC

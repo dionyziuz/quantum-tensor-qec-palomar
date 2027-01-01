@@ -6,7 +6,7 @@
     "QTEQEC.harlow_recon_recovery_and_noncomm_jlms",
     "QTEQEC.noncomm_mod_splitting_klein_and_witness",
     "QTEQEC.ame43_and_qutrit_harlow_code",
-    "QTEQEC.perturbed_noncomm_jlms_gap_and_benchmarks"
+    "QTEQEC.pre_encoding_depol_jlms_phase_diagram"
   ],
   "definition_names": [
     "QTEQEC.Tensor",
@@ -25,7 +25,6 @@
     "QTEQEC.qRelEntropy",
     "QTEQEC.modEnergy",
     "QTEQEC.partialTraceB",
-    "QTEQEC.partialTraceA",
     "QTEQEC.IsIsometry",
     "QTEQEC.kronMat",
     "QTEQEC.maxMixed",
@@ -35,7 +34,10 @@
     "QTEQEC.depolChannel",
     "QTEQEC.pauliStinespring",
     "QTEQEC.cohState",
-    "QTEQEC.diagRefState"
+    "QTEQEC.diagRefState",
+    "QTEQEC.jlmsModDefect",
+    "QTEQEC.jlmsCoherenceDefect",
+    "QTEQEC.jlmsTotalDefect"
   ],
   "permitted_axioms": [
     "propext",

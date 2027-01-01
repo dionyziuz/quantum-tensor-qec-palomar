@@ -2,13 +2,6 @@ module
 
 public import Solution.Defs
 
-set_option linter.unusedVariables false
-set_option linter.deprecated false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
-set_option linter.unnecessarySeqFocus false
-set_option linter.unreachableTactic false
-
 @[expose] public section
 
 namespace QTEQEC
@@ -565,7 +558,7 @@ private lemma h2_043_part4_exact :
     exact h
 
 
--- ===== CYCLE 5 PROOFS =====
+-- Spectral intertwining and continuous phase-diagram proofs
 private lemma h2_044_spectral_intertwine {n J : Type*} [Fintype n] [DecidableEq n] [Fintype J] [DecidableEq J]
     {M : Matrix n n ℂ} (hM : M.IsHermitian)
     {W : Matrix n J ℂ} (hW : W.conjTranspose * W = 1)
@@ -1502,6 +1495,391 @@ private lemma h2_modEnergy_eq_B {n : Type*} [Fintype n] [DecidableEq n]
     rw [hm]; ring
   linarith
 
+private lemma h2_qp_pos {q p : ℝ} (hq0 : 0 < q) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    0 < (1 - p) * q + p / 2 := by
+  have h1 : 0 ≤ (1 - p) * q := mul_nonneg (by linarith) (le_of_lt hq0)
+  linarith
+
+private lemma h2_one_sub_qp_pos {q p : ℝ} (hq1 : q < 1) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    0 < 1 - ((1 - p) * q + p / 2) := by
+  have heq : 1 - ((1 - p) * q + p / 2) = (1 - p) * (1 - q) + p / 2 := by ring
+  rw [heq]
+  have h1 : 0 ≤ (1 - p) * (1 - q) := mul_nonneg (by linarith) (by linarith)
+  linarith
+
+private lemma h2_binEnt_half : binaryEntropy (1 / 2) = Real.log 2 := by
+  have h : Real.log (1 / 2 : ℝ) = -Real.log 2 := by
+    rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv]
+  unfold binaryEntropy
+  rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, h]
+  ring
+
+private lemma h2_binEnt_pos {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) : 0 < binaryEntropy x := by
+  have h1 : Real.log x < 0 := Real.log_neg hx0 hx1
+  have h2 : Real.log (1 - x) < 0 := Real.log_neg (by linarith) (by linarith)
+  have ht1 : x * Real.log x < 0 := mul_neg_of_pos_of_neg hx0 h1
+  have ht2 : (1 - x) * Real.log (1 - x) < 0 := mul_neg_of_pos_of_neg (by linarith) h2
+  unfold binaryEntropy
+  linarith
+
+private lemma h2_coh_one (p : ℝ) : jlmsCoherenceDefect 1 p = binaryEntropy (p / 2) := by
+  have e1 : (1 + (1 - p) * 1) / 2 = 1 - p / 2 := by ring
+  have e2 : (1 + (1 : ℝ)) / 2 = 1 := by norm_num
+  have hH1 : binaryEntropy 1 = 0 := by
+    unfold binaryEntropy
+    simp
+  unfold jlmsCoherenceDefect
+  rw [e1, e2, hH1, sub_zero]
+  unfold binaryEntropy
+  ring_nf
+
+private lemma h2_binEnt_ge {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1 / 2) :
+    x ≤ binaryEntropy x := by
+  have h1x : 0 < 1 - x := by linarith
+  have hw1 : (0 : ℝ) ≤ 1 - x := le_of_lt h1x
+  have hw2 : (0 : ℝ) ≤ x := le_of_lt hx0
+  have hwsum : (1 - x) + x = 1 := by ring
+  have hp2 : (0 : ℝ) ≤ Real.exp 1 * x := by positivity
+  have hAM := Real.geom_mean_le_arith_mean2_weighted hw1 hw2 hw1 hp2 hwsum
+  have hle1 : (1 - x) * (1 - x) + x * (Real.exp 1 * x) ≤ 1 := by
+    have hexp : Real.exp 1 ≤ 3 := by
+      have h := Real.exp_one_lt_d9
+      linarith
+    have hxx : x * x ≤ (1 / 2) * x := by
+      have h := mul_le_mul_of_nonneg_right hx1 (le_of_lt hx0)
+      linarith
+    nlinarith [hexp, hxx, hx0, h1x]
+  have hpos1 : (0 : ℝ) < (1 - x) ^ (1 - x) := Real.rpow_pos_of_pos h1x _
+  have hpos2 : (0 : ℝ) < (Real.exp 1 * x) ^ x := Real.rpow_pos_of_pos (by positivity) _
+  have hAMpos : (0 : ℝ) < (1 - x) * (1 - x) + x * (Real.exp 1 * x) := by positivity
+  have hlogRHS : Real.log ((1 - x) * (1 - x) + x * (Real.exp 1 * x)) ≤ 0 := by
+    have h := Real.log_le_sub_one_of_pos hAMpos
+    linarith
+  have hlogAM : Real.log ((1 - x) ^ (1 - x) * (Real.exp 1 * x) ^ x) ≤ 0 :=
+    le_trans (Real.log_le_log (mul_pos hpos1 hpos2) hAM) hlogRHS
+  rw [Real.log_mul (ne_of_gt hpos1) (ne_of_gt hpos2), Real.log_rpow h1x,
+    Real.log_rpow (show (0 : ℝ) < Real.exp 1 * x by positivity),
+    Real.log_mul (ne_of_gt (Real.exp_pos 1)) (ne_of_gt hx0), Real.log_exp] at hlogAM
+  unfold binaryEntropy
+  linarith [hlogAM]
+
+private lemma h2_mod_nonneg {q p : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    0 ≤ jlmsModDefect q p := by
+  have hs : 0 < q * (1 - q) := mul_pos hq0 (by linarith)
+  have hdiff : ((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) - q * (1 - q) =
+      (1 / 4 : ℝ) * p * (2 - p) * (2 * q - 1) ^ 2 := by ring
+  have hge : q * (1 - q) ≤ ((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) := by
+    have hnn : 0 ≤ (1 / 4 : ℝ) * p * (2 - p) * (2 * q - 1) ^ 2 := by
+      have h2p : 0 ≤ 2 - p := by linarith
+      positivity
+    linarith
+  have hone : (1 : ℝ) ≤
+      (((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2))) / (q * (1 - q)) :=
+    (one_le_div hs).mpr hge
+  unfold jlmsModDefect
+  dsimp only
+  have hlog_nn := Real.log_nonneg hone
+  linarith
+
+private lemma h2_mod_le {q p : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    jlmsModDefect q p ≤ p * (1 / 4 - q * (1 - q)) / (q * (1 - q)) := by
+  have hq1' : 0 < 1 - q := by linarith
+  have hqp : 0 < (1 - p) * q + p / 2 := h2_qp_pos hq0 hp0 hp1
+  have h1qp : 0 < 1 - ((1 - p) * q + p / 2) := h2_one_sub_qp_pos hq1 hp0 hp1
+  have hs : 0 < q * (1 - q) := mul_pos hq0 hq1'
+  have hdiff_num : ((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) - q * (1 - q) =
+      p * (2 - p) * (1 / 4 - q * (1 - q)) := by ring
+  have hdiff : ((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) / (q * (1 - q)) - 1 =
+      p * (2 - p) * (1 / 4 - q * (1 - q)) / (q * (1 - q)) := by
+    rw [div_sub_one hs.ne', hdiff_num]
+  have hlog : Real.log (((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) / (q * (1 - q))) ≤
+      ((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) / (q * (1 - q)) - 1 :=
+    Real.log_le_sub_one_of_pos (by positivity)
+  have hA : 0 ≤ (1 / 4 - q * (1 - q)) / (q * (1 - q)) := by
+    apply div_nonneg _ hs.le
+    nlinarith [sq_nonneg (q - 1 / 2)]
+  have hbound : (1 / 2) * (p * (2 - p) * (1 / 4 - q * (1 - q)) / (q * (1 - q))) ≤
+      p * (1 / 4 - q * (1 - q)) / (q * (1 - q)) := by
+    have h2 : (1 / 2) * (p * (2 - p)) ≤ p := by
+      have hnn : 0 ≤ p * (1 - p) := mul_nonneg hp0.le (by linarith : (0 : ℝ) ≤ 1 - p)
+      nlinarith
+    have heq1 : p * (2 - p) * (1 / 4 - q * (1 - q)) / (q * (1 - q)) =
+        (p * (2 - p)) * ((1 / 4 - q * (1 - q)) / (q * (1 - q))) := by ring
+    have heq2 : p * (1 / 4 - q * (1 - q)) / (q * (1 - q)) =
+        p * ((1 / 4 - q * (1 - q)) / (q * (1 - q))) := by ring
+    rw [heq1, heq2]
+    calc (1 / 2) * ((p * (2 - p)) * ((1 / 4 - q * (1 - q)) / (q * (1 - q)))) =
+          ((1 / 2) * (p * (2 - p))) * ((1 / 4 - q * (1 - q)) / (q * (1 - q))) := by ring
+      _ ≤ p * ((1 / 4 - q * (1 - q)) / (q * (1 - q))) :=
+          mul_le_mul_of_nonneg_right h2 hA
+  unfold jlmsModDefect
+  dsimp only
+  calc (1 / 2) * Real.log (((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) / (q * (1 - q))) ≤
+        (1 / 2) * (((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) / (q * (1 - q)) - 1) :=
+      mul_le_mul_of_nonneg_left hlog (by norm_num)
+    _ = (1 / 2) * (p * (2 - p) * (1 / 4 - q * (1 - q)) / (q * (1 - q))) := by rw [hdiff]
+    _ ≤ p * (1 / 4 - q * (1 - q)) / (q * (1 - q)) := hbound
+
+private lemma h2_global_dominance {q p : ℝ}
+    (hq_lo : 1 / 4 ≤ q) (hq_hi : q ≤ 3 / 4) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    jlmsModDefect q p < jlmsCoherenceDefect 1 p ∧
+    2 * jlmsModDefect q p < jlmsTotalDefect 1 q p ∧
+    (1 / 2 : ℝ) < jlmsCoherenceDefect 1 p / jlmsTotalDefect 1 q p := by
+  have hq0 : 0 < q := by linarith
+  have hq1 : q < 1 := by linarith
+  have hs : 3 / 16 ≤ q * (1 - q) := by
+    nlinarith [mul_nonneg (show (0 : ℝ) ≤ q - 1 / 4 by linarith) (show (0 : ℝ) ≤ 3 / 4 - q by linarith)]
+  have hspos : 0 < q * (1 - q) := by linarith
+  have hratio : (1 / 4 - q * (1 - q)) / (q * (1 - q)) ≤ 1 / 3 := by
+    rw [div_le_iff₀ hspos]
+    linarith
+  have hmod_le : jlmsModDefect q p ≤ p / 3 := by
+    have h := h2_mod_le hq0 hq1 hp0 hp1
+    have heq : p * (1 / 4 - q * (1 - q)) / (q * (1 - q)) =
+        p * ((1 / 4 - q * (1 - q)) / (q * (1 - q))) := by ring
+    rw [heq] at h
+    have h2 : p * ((1 / 4 - q * (1 - q)) / (q * (1 - q))) ≤ p * (1 / 3) :=
+      mul_le_mul_of_nonneg_left hratio hp0.le
+    linarith
+  have hcoh_ge : p / 2 ≤ jlmsCoherenceDefect 1 p := by
+    rw [h2_coh_one]
+    exact h2_binEnt_ge (by linarith) (by linarith)
+  have hlt : jlmsModDefect q p < jlmsCoherenceDefect 1 p := by linarith
+  have hmod_nn : 0 ≤ jlmsModDefect q p := h2_mod_nonneg hq0 hq1 hp0 hp1
+  have htot : jlmsTotalDefect 1 q p = jlmsModDefect q p + jlmsCoherenceDefect 1 p := rfl
+  refine ⟨hlt, by rw [htot]; linarith, ?_⟩
+  rw [htot, lt_div_iff₀ (by linarith : (0 : ℝ) < jlmsModDefect q p + jlmsCoherenceDefect 1 p)]
+  linarith
+
+private lemma h2_continuousOn_log_comp {s : Set ℝ} {g : ℝ → ℝ}
+    (hg : ContinuousOn g s) (hne : ∀ x ∈ s, g x ≠ 0) :
+    ContinuousOn (fun x => Real.log (g x)) s :=
+  Real.continuousOn_log.comp hg (fun x hx => hne x hx)
+
+private lemma h2_ivt_phase_boundary {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
+    (hprod : q * (1 - q) < 1 / 16) :
+    jlmsCoherenceDefect 1 1 < jlmsModDefect q 1 ∧
+    (∃ p₀ : ℝ, 0 < p₀ ∧ p₀ < 1 ∧ jlmsModDefect q p₀ < jlmsCoherenceDefect 1 p₀) ∧
+    (∃ p_c : ℝ, 0 < p_c ∧ p_c < 1 ∧
+      jlmsCoherenceDefect 1 p_c = jlmsModDefect q p_c ∧
+      jlmsCoherenceDefect 1 p_c / jlmsTotalDefect 1 q p_c = 1 / 2) := by
+  have hq1' : 0 < 1 - q := by linarith
+  have hs : 0 < q * (1 - q) := mul_pos hq0 hq1'
+  set p₀ : ℝ := min (1 / 2) (2 * Real.exp (-1 / (2 * q * (1 - q)) - 1)) with hp₀_def
+  have hp₀_pos : 0 < p₀ := by
+    rw [hp₀_def]
+    exact lt_min (by norm_num) (by positivity)
+  have hp₀_half : p₀ ≤ 1 / 2 := by rw [hp₀_def]; exact min_le_left _ _
+  have hp₀_exp : p₀ ≤ 2 * Real.exp (-1 / (2 * q * (1 - q)) - 1) := by
+    rw [hp₀_def]; exact min_le_right _ _
+  have hp₀_one : p₀ ≤ 1 := by linarith
+  have hf₀ : jlmsModDefect q p₀ - jlmsCoherenceDefect 1 p₀ < 0 := by
+    have hmod_le : jlmsModDefect q p₀ ≤ p₀ / (4 * (q * (1 - q))) := by
+      have h := h2_mod_le hq0 hq1 hp₀_pos hp₀_one
+      have heq : p₀ * (1 / 4 - q * (1 - q)) / (q * (1 - q)) =
+          p₀ / (4 * (q * (1 - q))) - p₀ := by field_simp
+      rw [heq] at h
+      linarith
+    have hcoh_gt : p₀ / (4 * (q * (1 - q))) < jlmsCoherenceDefect 1 p₀ := by
+      have hbin_eq : binaryEntropy (p₀ / 2) =
+          -((p₀ / 2) * Real.log (p₀ / 2) + (1 - p₀ / 2) * Real.log (1 - p₀ / 2)) := by
+        unfold binaryEntropy
+        ring
+      have hle_exp : p₀ / 2 ≤ Real.exp (-1 / (2 * (q * (1 - q)))) := by
+        have h1 : p₀ / 2 ≤ Real.exp (-1 / (2 * q * (1 - q)) - 1) := by linarith
+        have hexp_eq : (-1 / (2 * q * (1 - q)) - 1 : ℝ) = (-1 / (2 * (q * (1 - q)))) - 1 := by ring_nf
+        have h2 : Real.exp (-1 / (2 * q * (1 - q)) - 1) ≤
+            Real.exp (-1 / (2 * (q * (1 - q)))) := by
+          apply Real.exp_le_exp.mpr
+          rw [hexp_eq]
+          linarith
+        linarith
+      have hlog_le : Real.log (p₀ / 2) ≤ -1 / (2 * (q * (1 - q))) := by
+        rw [Real.log_le_iff_le_exp (by linarith : (0 : ℝ) < p₀ / 2)]
+        exact hle_exp
+      have hterm1 : p₀ / (4 * (q * (1 - q))) ≤ -((p₀ / 2) * Real.log (p₀ / 2)) := by
+        calc p₀ / (4 * (q * (1 - q))) = (-(p₀ / 2)) * (-1 / (2 * (q * (1 - q)))) := by
+              field_simp
+              ring
+          _ ≤ (-(p₀ / 2)) * Real.log (p₀ / 2) :=
+              mul_le_mul_of_nonpos_left hlog_le (by linarith)
+          _ = -((p₀ / 2) * Real.log (p₀ / 2)) := by ring
+      have hlogneg : Real.log (1 - p₀ / 2) < 0 :=
+        Real.log_neg (by linarith) (by linarith)
+      have hterm2 : 0 < -((1 - p₀ / 2) * Real.log (1 - p₀ / 2)) :=
+        neg_pos.mpr (mul_neg_of_pos_of_neg (by linarith) hlogneg)
+      rw [h2_coh_one, hbin_eq]
+      linarith
+    linarith
+  have hf₁ : 0 < jlmsModDefect q 1 - jlmsCoherenceDefect 1 1 := by
+    have hmod1 : jlmsModDefect q 1 = (1 / 2) * Real.log ((1 / 4) / (q * (1 - q))) := by
+      unfold jlmsModDefect
+      dsimp only
+      norm_num
+    have hcoh1 : jlmsCoherenceDefect 1 1 = Real.log 2 := by
+      rw [h2_coh_one]
+      norm_num [h2_binEnt_half]
+    have h4 : (4 : ℝ) < (1 / 4) / (q * (1 - q)) := by
+      rw [lt_div_iff₀ hs]
+      nlinarith [hprod]
+    have hloglt : Real.log 4 < Real.log ((1 / 4) / (q * (1 - q))) :=
+      Real.log_lt_log (by norm_num) h4
+    have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+      norm_num
+    rw [hmod1, hcoh1]
+    linarith
+  have hg1 : ContinuousOn (fun x : ℝ => (1 - x) * q + x / 2) (Set.Icc p₀ 1) := by
+    apply ContinuousOn.add
+    · exact (continuousOn_const.sub continuousOn_id).mul continuousOn_const
+    · exact continuousOn_id.div_const 2
+  have hg_half : ContinuousOn (fun x : ℝ => x / 2) (Set.Icc p₀ 1) :=
+    continuousOn_id.div_const 2
+  have hg_one_half : ContinuousOn (fun x : ℝ => 1 - x / 2) (Set.Icc p₀ 1) :=
+    continuousOn_const.sub hg_half
+  have hcont_mod : ContinuousOn (fun p : ℝ => jlmsModDefect q p) (Set.Icc p₀ 1) := by
+    have hfun : (fun p : ℝ => jlmsModDefect q p) =
+        fun p : ℝ => (1 / 2) * Real.log (((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) / (q * (1 - q))) := rfl
+    rw [hfun]
+    apply ContinuousOn.mul continuousOn_const
+    apply h2_continuousOn_log_comp
+    · exact (hg1.mul (continuousOn_const.sub hg1)).div continuousOn_const (fun _ _ => hs.ne')
+    · intro x hx
+      have hx0 : 0 < x := lt_of_lt_of_le hp₀_pos hx.1
+      have hx1 : x ≤ 1 := hx.2
+      exact div_ne_zero (mul_ne_zero (h2_qp_pos hq0 hx0 hx1).ne'
+        (h2_one_sub_qp_pos hq1 hx0 hx1).ne') hs.ne'
+  have hcont_coh : ContinuousOn (fun p : ℝ => jlmsCoherenceDefect 1 p) (Set.Icc p₀ 1) := by
+    have hfun : (fun p : ℝ => jlmsCoherenceDefect 1 p) =
+        fun p : ℝ => -((p / 2) * Real.log (p / 2) + (1 - p / 2) * Real.log (1 - p / 2)) := by
+      funext p
+      rw [h2_coh_one]
+      unfold binaryEntropy
+      ring
+    rw [hfun]
+    apply ContinuousOn.neg
+    apply ContinuousOn.add
+    · apply ContinuousOn.mul hg_half
+      exact h2_continuousOn_log_comp hg_half
+        (fun x hx => ne_of_gt (by linarith [hx.1, hp₀_pos] : (0 : ℝ) < x / 2))
+    · apply ContinuousOn.mul hg_one_half
+      exact h2_continuousOn_log_comp hg_one_half
+        (fun x hx => ne_of_gt (by linarith [hx.2] : (0 : ℝ) < 1 - x / 2))
+  have hcont_f : ContinuousOn (fun p : ℝ => jlmsModDefect q p - jlmsCoherenceDefect 1 p)
+      (Set.Icc p₀ 1) := hcont_mod.sub hcont_coh
+  have hmem : (0 : ℝ) ∈ Set.Icc (jlmsModDefect q p₀ - jlmsCoherenceDefect 1 p₀)
+      (jlmsModDefect q 1 - jlmsCoherenceDefect 1 1) := ⟨le_of_lt hf₀, le_of_lt hf₁⟩
+  obtain ⟨p_c, hp_c_mem, hp_c_eq⟩ := intermediate_value_Icc hp₀_one hcont_f hmem
+  have hp_c_pos : 0 < p_c := lt_of_lt_of_le hp₀_pos hp_c_mem.1
+  have hp_c_ne_one : p_c ≠ 1 := by
+    intro h
+    rw [h] at hp_c_eq
+    linarith
+  have hp_c_lt_one : p_c < 1 := lt_of_le_of_ne hp_c_mem.2 hp_c_ne_one
+  have h_eq : jlmsCoherenceDefect 1 p_c = jlmsModDefect q p_c := by
+    have h := sub_eq_zero.mp hp_c_eq
+    linarith [h]
+  have hcoh_pos : 0 < jlmsCoherenceDefect 1 p_c := by
+    rw [h2_coh_one]
+    exact h2_binEnt_pos (by linarith) (by linarith)
+  have hfrac : jlmsCoherenceDefect 1 p_c / jlmsTotalDefect 1 q p_c = 1 / 2 := by
+    have htot : jlmsTotalDefect 1 q p_c = jlmsModDefect q p_c + jlmsCoherenceDefect 1 p_c := rfl
+    rw [htot, ← h_eq]
+    rw [show jlmsCoherenceDefect 1 p_c + jlmsCoherenceDefect 1 p_c =
+        2 * jlmsCoherenceDefect 1 p_c by ring]
+    rw [div_eq_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hcoh_pos.ne')]
+    ring
+  refine ⟨by linarith, ⟨p₀, hp₀_pos, by linarith, by linarith⟩,
+    ⟨p_c, hp_c_pos, hp_c_lt_one, h_eq, hfrac⟩⟩
+
+private lemma h2_mod_quad_bound {q p : ℝ}
+    (hq0 : 1 / 2 < q) (hq34 : q ≤ 3 / 4) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    jlmsModDefect q p ≤ (2 / 3 : ℝ) * (2 * q - 1) ^ 2 := by
+  have hq_pos : 0 < q := by linarith
+  have hq_lt1 : q < 1 := by linarith
+  have hden_pos : 0 < q * (1 - q) := mul_pos hq_pos (by linarith)
+  have hnum_pos : 0 < ((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2)) :=
+    mul_pos (h2_qp_pos hq_pos hp0 hp1) (h2_one_sub_qp_pos hq_lt1 hp0 hp1)
+  have hratio_pos :
+      0 < (((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2))) / (q * (1 - q)) :=
+    div_pos hnum_pos hden_pos
+  have hlog_le := Real.log_le_sub_one_of_pos hratio_pos
+  have hden_ne : q * (1 - q) ≠ 0 := ne_of_gt hden_pos
+  have hsub :
+      (((1 - p) * q + p / 2) * (1 - ((1 - p) * q + p / 2))) / (q * (1 - q)) - 1 =
+        ((1 / 4 : ℝ) * p * (2 - p) * (2 * q - 1) ^ 2) / (q * (1 - q)) := by
+    rw [div_sub_one hden_ne]
+    ring
+  have hp_le : p * (2 - p) ≤ 1 := by nlinarith [sq_nonneg (1 - p)]
+  have hden_ge : (3 / 16 : ℝ) ≤ q * (1 - q) := by
+    nlinarith [mul_nonneg (show (0 : ℝ) ≤ q - 1 / 4 by linarith) (show (0 : ℝ) ≤ 3 / 4 - q by linarith)]
+  have hsq : 0 ≤ (2 * q - 1) ^ 2 := sq_nonneg _
+  have hfrac_le :
+      ((1 / 4 : ℝ) * p * (2 - p) * (2 * q - 1) ^ 2) / (q * (1 - q)) ≤
+        (4 / 3 : ℝ) * (2 * q - 1) ^ 2 := by
+    rw [div_le_iff₀ hden_pos]
+    have h1 : (1 / 4 : ℝ) * p * (2 - p) * (2 * q - 1) ^ 2 ≤ (1 / 4 : ℝ) * (2 * q - 1) ^ 2 := by
+      have hm : 0 ≤ (2 * q - 1) ^ 2 * (1 - p * (2 - p)) :=
+        mul_nonneg hsq (sub_nonneg.mpr hp_le)
+      have hring : (1 / 4 : ℝ) * (2 * q - 1) ^ 2 - (1 / 4 : ℝ) * p * (2 - p) * (2 * q - 1) ^ 2 =
+          (1 / 4 : ℝ) * ((2 * q - 1) ^ 2 * (1 - p * (2 - p))) := by ring
+      linarith
+    have h2 : (1 / 4 : ℝ) * (2 * q - 1) ^ 2 ≤ (4 / 3 : ℝ) * (2 * q - 1) ^ 2 * (q * (1 - q)) := by
+      have hm : 0 ≤ (2 * q - 1) ^ 2 * (q * (1 - q) - 3 / 16) :=
+        mul_nonneg hsq (sub_nonneg.mpr hden_ge)
+      have hring : (4 / 3 : ℝ) * (2 * q - 1) ^ 2 * (q * (1 - q)) - (1 / 4 : ℝ) * (2 * q - 1) ^ 2 =
+          (4 / 3 : ℝ) * ((2 * q - 1) ^ 2 * (q * (1 - q) - 3 / 16)) := by ring
+      linarith
+    linarith
+  unfold jlmsModDefect
+  dsimp only
+  linarith
+
+private lemma h2_unbounded_mult_separation (p M : ℝ)
+    (hp0 : 0 < p) (hp1 : p ≤ 1) (hM : 0 < M) :
+    ∃ q : ℝ, 1 / 2 < q ∧ q < 1 ∧
+      M * jlmsModDefect q p < jlmsCoherenceDefect 1 p ∧
+      M * jlmsModDefect q p < jlmsTotalDefect 1 q p := by
+  have hnc : 0 < jlmsCoherenceDefect 1 p := by
+    rw [h2_coh_one]
+    exact h2_binEnt_pos (by linarith) (by linarith)
+  let C : ℝ := 2 / 3
+  let D : ℝ := 2 * M * (C + 1) + 2 * jlmsCoherenceDefect 1 p
+  have hD_pos : 0 < D := by positivity
+  let δ : ℝ := min (1 / 4 : ℝ) (jlmsCoherenceDefect 1 p / D)
+  have hδ_pos : 0 < δ := lt_min (by norm_num) (div_pos hnc hD_pos)
+  have hδ_le_qtr : δ ≤ 1 / 4 := min_le_left _ _
+  have hδ_le_rat : δ ≤ jlmsCoherenceDefect 1 p / D := min_le_right _ _
+  let q : ℝ := 1 / 2 + δ / 2
+  have hq1 : 1 / 2 < q := by dsimp only [q]; linarith
+  have hq34 : q ≤ 3 / 4 := by dsimp only [q]; linarith
+  have hq2 : q < 1 := by linarith
+  have h2q : 2 * q - 1 = δ := by dsimp only [q]; ring
+  have hfq : jlmsModDefect q p ≤ C * δ ^ 2 := by
+    have h := h2_mod_quad_bound hq1 hq34 hp0 hp1
+    rwa [h2q] at h
+  have hδsq : δ ^ 2 ≤ δ := by nlinarith
+  have hCδ : C * δ ^ 2 ≤ (C + 1) * δ := by dsimp only [C]; nlinarith
+  have hMC : M * (C * δ ^ 2) ≤ M * (C + 1) * δ := by
+    have h := mul_le_mul_of_nonneg_left hCδ (le_of_lt hM)
+    linarith [show M * ((C + 1) * δ) = M * (C + 1) * δ by ring]
+  have hMD : M * (C + 1) * δ ≤ M * (C + 1) * (jlmsCoherenceDefect 1 p / D) :=
+    mul_le_mul_of_nonneg_left hδ_le_rat (by positivity)
+  have hMC_pos : 0 < M * (C + 1) := by positivity
+  have hlt_aux : M * (C + 1) * (jlmsCoherenceDefect 1 p / D) < jlmsCoherenceDefect 1 p := by
+    have hrew : M * (C + 1) * (jlmsCoherenceDefect 1 p / D) =
+        (M * (C + 1) * jlmsCoherenceDefect 1 p) / D := by ring
+    rw [hrew, div_lt_iff₀ hD_pos]
+    dsimp only [D]
+    nlinarith [hMC_pos, hnc]
+  have hMf : M * jlmsModDefect q p ≤ M * (C * δ ^ 2) :=
+    mul_le_mul_of_nonneg_left hfq (le_of_lt hM)
+  have hlt : M * jlmsModDefect q p < jlmsCoherenceDefect 1 p :=
+    lt_of_le_of_lt (hMf.trans (hMC.trans hMD)) hlt_aux
+  have hmod_nn : 0 ≤ jlmsModDefect q p := h2_mod_nonneg (by linarith) hq2 hp0 hp1
+  have htot : jlmsTotalDefect 1 q p = jlmsModDefect q p + jlmsCoherenceDefect 1 p := rfl
+  exact ⟨q, hq1, hq2, hlt, by rw [htot]; linarith⟩
+
 theorem qteqec_thm_2_1 :
     (∀ (p : ℝ), 0 ≤ p → p ≤ 1 →
         IsIsometry (pauliStinespring p) ∧
@@ -1534,29 +1912,36 @@ theorem qteqec_thm_2_1 :
                 (partialTraceB (harlowEncode code (depolChannel p (cohState r))))
                 (partialTraceB (harlowEncode code (depolChannel p (diagRefState q))))
                 hρA.1 hσA.1 - Real.log (Fintype.card H_χ : ℝ)) =
-              (1 / 2 : ℝ) * Real.log ((q_p * (1 - q_p)) / (q * (1 - q))) ∧
+              jlmsModDefect q p ∧
             qRelEntropy (cohState r) (diagRefState q) hρ.1 hσ.1 -
               qRelEntropy
                 (partialTraceB (harlowEncode code (depolChannel p (cohState r))))
                 (partialTraceB (harlowEncode code (depolChannel p (diagRefState q))))
                 hρA.1 hσA.1 =
-              (1 / 2 : ℝ) * Real.log ((q_p * (1 - q_p)) / (q * (1 - q))) +
-                (binaryEntropy ((1 + (1 - p) * r) / 2) - binaryEntropy ((1 + r) / 2))) ∧
+              jlmsTotalDefect r q p) ∧
     (∀ (r p : ℝ), 0 < r → r ≤ 1 → 0 < p → p ≤ 1 →
-        0 < binaryEntropy ((1 + (1 - p) * r) / 2) - binaryEntropy ((1 + r) / 2)) ∧
-    (5 * ((1 / 2 : ℝ) * Real.log (((((1 - 1 / 4 : ℝ) * (3 / 4) + (1 / 4) / 2) *
-          (1 - ((1 - 1 / 4 : ℝ) * (3 / 4) + (1 / 4) / 2))) / ((3 / 4 : ℝ) * (1 - 3 / 4))))) <
-        binaryEntropy ((1 + (1 - 1 / 4 : ℝ) * 1) / 2) - binaryEntropy ((1 + (1 : ℝ)) / 2) ∧
-     5 * ((1 / 2 : ℝ) * Real.log (((((1 - 1 / 2 : ℝ) * (3 / 4) + (1 / 2) / 2) *
-          (1 - ((1 - 1 / 2 : ℝ) * (3 / 4) + (1 / 2) / 2))) / ((3 / 4 : ℝ) * (1 - 3 / 4))))) <
-        binaryEntropy ((1 + (1 - 1 / 2 : ℝ) * 1) / 2) - binaryEntropy ((1 + (1 : ℝ)) / 2) ∧
-     4 * ((1 / 2 : ℝ) * Real.log (((((1 - 3 / 4 : ℝ) * (3 / 4) + (3 / 4) / 2) *
-          (1 - ((1 - 3 / 4 : ℝ) * (3 / 4) + (3 / 4) / 2))) / ((3 / 4 : ℝ) * (1 - 3 / 4))))) <
-        binaryEntropy ((1 + (1 - 3 / 4 : ℝ) * 1) / 2) - binaryEntropy ((1 + (1 : ℝ)) / 2) ∧
-     binaryEntropy ((1 + (1 - (1 : ℝ)) * 1) / 2) - binaryEntropy ((1 + (1 : ℝ)) / 2) = Real.log 2 ∧
-     4 * ((1 / 2 : ℝ) * Real.log (4 / 3 : ℝ)) < Real.log 2) := by
+        0 < jlmsCoherenceDefect r p) ∧
+    (∀ (q p : ℝ), 1 / 4 ≤ q → q ≤ 3 / 4 → 0 < p → p ≤ 1 →
+        jlmsModDefect q p < jlmsCoherenceDefect 1 p ∧
+        2 * jlmsModDefect q p < jlmsTotalDefect 1 q p ∧
+        (1 / 2 : ℝ) < jlmsCoherenceDefect 1 p / jlmsTotalDefect 1 q p) ∧
+    (∀ (q : ℝ), 0 < q → q < 1 → q * (1 - q) < 1 / 16 →
+        jlmsCoherenceDefect 1 1 < jlmsModDefect q 1 ∧
+        (∃ p₀ : ℝ, 0 < p₀ ∧ p₀ < 1 ∧ jlmsModDefect q p₀ < jlmsCoherenceDefect 1 p₀) ∧
+        (∃ p_c : ℝ, 0 < p_c ∧ p_c < 1 ∧
+          jlmsCoherenceDefect 1 p_c = jlmsModDefect q p_c ∧
+          jlmsCoherenceDefect 1 p_c / jlmsTotalDefect 1 q p_c = 1 / 2)) ∧
+    (∀ (p M : ℝ), 0 < p → p ≤ 1 → 0 < M →
+        ∃ q : ℝ, 1 / 2 < q ∧ q < 1 ∧
+          M * jlmsModDefect q p < jlmsCoherenceDefect 1 p ∧
+          M * jlmsModDefect q p < jlmsTotalDefect 1 q p) ∧
+    (5 * jlmsModDefect (3 / 4) (1 / 4) < jlmsCoherenceDefect 1 (1 / 4) ∧
+     5 * jlmsModDefect (3 / 4) (1 / 2) < jlmsCoherenceDefect 1 (1 / 2) ∧
+     4 * jlmsModDefect (3 / 4) (3 / 4) < jlmsCoherenceDefect 1 (3 / 4) ∧
+     jlmsCoherenceDefect 1 1 = Real.log 2 ∧
+     4 * jlmsModDefect (3 / 4) 1 < Real.log 2) := by
   rcases qteqec_thm_2_1_internal with ⟨hp1, hp2, hp3, hp4⟩
-  refine ⟨?_, ?_, hp3, hp4⟩
+  refine ⟨?_, ?_, hp3, ?_, ?_, ?_, ?_⟩
   · intro p hp0 hp1'
     rcases hp1 p hp0 hp1' with ⟨hiso, hrest⟩
     refine ⟨hiso, fun ρ hρ => ?_⟩
@@ -1569,5 +1954,19 @@ theorem qteqec_thm_2_1 :
     · simp only [h2_depolChannel_eq_B, h2_qRelEntropy_eq_B]; exact hqrel
     · simp only [h2_depolChannel_eq_B, h2_modEnergy_eq_B]; exact hmod
     · simp only [h2_depolChannel_eq_B, h2_qRelEntropy_eq_B]; exact hgap
+  · intro q p hq_lo hq_hi hp0 hp1'
+    exact h2_global_dominance hq_lo hq_hi hp0 hp1'
+  · intro q hq0 hq1 hprod
+    exact h2_ivt_phase_boundary hq0 hq1 hprod
+  · intro p M hp0 hp1' hM
+    exact h2_unbounded_mult_separation p M hp0 hp1' hM
+  · rcases hp4 with ⟨hb1, hb2, hb3, hb4, hb5⟩
+    refine ⟨hb1, hb2, hb3, hb4, ?_⟩
+    have hmod1 : jlmsModDefect (3 / 4) 1 = (1 / 2 : ℝ) * Real.log (4 / 3 : ℝ) := by
+      unfold jlmsModDefect
+      dsimp only
+      norm_num
+    rw [hmod1]
+    exact hb5
 
 end QTEQEC
